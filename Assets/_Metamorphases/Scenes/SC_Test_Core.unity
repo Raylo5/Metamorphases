@@ -1089,6 +1089,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: CubeTest (3)
       objectReference: {fileID: 0}
+    - target: {fileID: 7966789336440148331, guid: 58c16ea623f7cc2448189beaf990124a, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 04c8331fdfa3f3e46b685ff7f9d6591b, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1106,6 +1110,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: CubeTest (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 2953448622198745731, guid: 659680f7f0559544fa94049d7c04d4fa, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: b1cb7773adaf0014a8963691c60dbf6c, type: 2}
     - target: {fileID: 9135443225752472456, guid: 659680f7f0559544fa94049d7c04d4fa, type: 3}
       propertyPath: m_LocalPosition.x
       value: 10.43
@@ -1268,6 +1276,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: CubeTest (1)
       objectReference: {fileID: 0}
+    - target: {fileID: 6245511333306723042, guid: 879bdf31914bb224b963b21b2dde5235, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: a05850ab4334e1543bbd9ea27358ff06, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
