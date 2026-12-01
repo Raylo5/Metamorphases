@@ -1,21 +1,14 @@
-// Fondo "infinito" de la simulación: blanco arriba y en el horizonte, vacío oscuro abajo.
-// Uso: crea un material con este shader y ponlo en Window > Rendering > Lighting > Environment > Skybox Material.
+// Fondo "infinito" de la simulación: blanco arriba y en el horizonte, vacío abajo.
+// Uso: material con este shader en Window > Rendering > Lighting > Environment > Skybox Material.
 // (Los skybox no se pueden hacer bien con Shader Graph en URP; por eso este va en código.)
-// Se tiñe con el color del modo activo usando los mismos valores globales que SG_MonoWorld
-// (_MM_ModeColor y _MM_ColorAmount, que envía WorldColorController).
+//
+// v2 (30/11): los colores YA NO se tocan en el material. Los manda el componente
+// SimulationFog de la escena, que es el mismo que usa la niebla. Así cielo y niebla
+// son siempre idénticos y las paredes se funden con el fondo sin que se note el corte.
+// El tinte del modo llega por _MM_ModeColor y _MM_ColorAmount (WorldColorController).
 Shader "Metamorphases/SkyboxGradient"
 {
-    Properties
-    {
-        _TopColor ("Arriba", Color) = (1, 1, 1, 1)
-        _HorizonColor ("Horizonte", Color) = (0.94, 0.94, 0.94, 1)
-        _BottomColor ("Abajo (vacío)", Color) = (0.04, 0.04, 0.05, 1)
-        _HorizonHeight ("Altura del horizonte", Range(-0.5, 0.5)) = -0.05
-        _BlendUp ("Suavidad hacia arriba", Range(0.01, 1)) = 0.4
-        _BlendDown ("Suavidad hacia abajo", Range(0.01, 1)) = 0.25
-        _TintStrength ("Fuerza del tinte (cielo)", Range(0, 1)) = 0.6
-        _VoidTintStrength ("Fuerza del tinte (vacío)", Range(0, 1)) = 0.3
-    }
+    Properties { }   // vacío a propósito: todo llega de SimulationFog
     SubShader
     {
         Tags { "Queue" = "Background" "RenderType" = "Background" "PreviewType" = "Skybox" }
@@ -27,10 +20,9 @@ Shader "Metamorphases/SkyboxGradient"
             #pragma vertex vert
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "MM_SimFog.hlsl"
 
-            half4 _TopColor, _HorizonColor, _BottomColor;
-            float _HorizonHeight, _BlendUp, _BlendDown, _TintStrength, _VoidTintStrength;
-            // Globales (NO van en Properties, para que el material no las tape)
+            // Globales del modo (NO van en Properties, para que el material no las tape)
             half4 _MM_ModeColor;
             float _MM_ColorAmount;
 
@@ -47,16 +39,7 @@ Shader "Metamorphases/SkyboxGradient"
 
             half4 frag (Varyings i) : SV_Target
             {
-                float y = normalize(i.dir).y - _HorizonHeight;  // >0 arriba, <0 abajo
-                float up = saturate(y / _BlendUp);
-                float down = saturate(-y / _BlendDown);
-                // Tinte del modo: si no hay color (ColorAmount = 0) no cambia nada
-                half3 skyTint  = lerp(half3(1, 1, 1), _MM_ModeColor.rgb, saturate(_MM_ColorAmount) * _TintStrength);
-                half3 voidTint = lerp(half3(1, 1, 1), _MM_ModeColor.rgb, saturate(_MM_ColorAmount) * _VoidTintStrength);
-
-                half3 c = lerp(_HorizonColor.rgb, _TopColor.rgb, up) * skyTint;
-                c = lerp(c, _BottomColor.rgb * voidTint, down);
-                return half4(c, 1);
+                return half4(MM_SkyColor(i.dir, _MM_ModeColor.rgb, _MM_ColorAmount), 1);
             }
             ENDHLSL
         }

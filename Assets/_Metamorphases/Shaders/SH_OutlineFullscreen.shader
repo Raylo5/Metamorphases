@@ -3,6 +3,8 @@
 // (esquinas de un mismo objeto) de los píxeles vecinos, y pinta ahí una línea.
 // Uso: Full Screen Pass Renderer Feature en el renderer de URP (ver guía 02b, C6).
 // Lee los globales de color del modo (_MM_ModeColor / _MM_ColorAmount) para poder teñir las líneas.
+// v2 (30/11): las líneas se desvanecen con la MISMA niebla que el mundo (MM_SimFog.hlsl):
+// así el borde de arriba de una pared alta no dibuja una línea contra el cielo.
 Shader "Metamorphases/OutlineFullscreen"
 {
     Properties
@@ -35,6 +37,7 @@ Shader "Metamorphases/OutlineFullscreen"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareNormalsTexture.hlsl"
+            #include "MM_SimFog.hlsl"
 
             half4 _OutlineColor;
             float _Thickness, _DepthThreshold, _NormalThreshold, _ModeColorMix, _FadeStart, _FadeEnd;
@@ -63,6 +66,12 @@ Shader "Metamorphases/OutlineFullscreen"
                 float dC = Depth01ToMeters(uvC), dD = Depth01ToMeters(uvD);
                 float depthDiff = sqrt((dA - dB) * (dA - dB) + (dC - dD) * (dC - dD));
                 float dMin = min(d0, min(min(dA, dB), min(dC, dD)));
+                // De los 5 puntos, el más cercano a la cámara (es el que "dibuja" la línea)
+                float2 uvNear = uv; float dNear = d0;
+                if (dA < dNear) { dNear = dA; uvNear = uvA; }
+                if (dB < dNear) { dNear = dB; uvNear = uvB; }
+                if (dC < dNear) { dNear = dC; uvNear = uvC; }
+                if (dD < dNear) { dNear = dD; uvNear = uvD; }
                 // Corrección de ángulo rasante: una pared vista muy de lado cambia mucho de profundidad
                 // entre píxeles vecinos sin ser un borde. Cuanto más de lado, más alto el umbral.
                 float3 n0 = SampleSceneNormals(uv);
@@ -84,6 +93,13 @@ Shader "Metamorphases/OutlineFullscreen"
                 float fade = 1.0 - saturate((dMin - _FadeStart) / max(_FadeEnd - _FadeStart, 0.001));
                 // Muy pegado a la cámara tampoco hay líneas (evita manchas al rozar una pared)
                 fade *= saturate(dMin / max(_NearFade, 0.001));
+                // Niebla de la simulación: posición en el mundo del punto más cercano
+                float rawNear = SampleSceneDepth(uvNear);
+                #if !UNITY_REVERSED_Z
+                rawNear = lerp(UNITY_NEAR_CLIP_VALUE, 1, rawNear);   // OpenGL/Vulkan antiguos
+                #endif
+                float3 nearWS = ComputeWorldSpacePosition(uvNear, rawNear, UNITY_MATRIX_I_VP);
+                fade *= 1.0 - MM_FogAmount(nearWS, _WorldSpaceCameraPos);
 
                 half3 lineCol = lerp(_OutlineColor.rgb, _MM_ModeColor.rgb, saturate(_MM_ColorAmount) * _ModeColorMix);
                 col.rgb = lerp(col.rgb, lineCol, edge * fade * _OutlineColor.a);

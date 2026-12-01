@@ -1,3 +1,4 @@
+using Unity.Cinemachine;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -7,6 +8,7 @@ using UnityEngine.Events;
 //  - Doble salto (cuando el modo tiene extraJumps > 0: Guantes).
 //  - Control en el aire y cuerpo siempre mirando hacia donde mira la cámara.
 //  - Bloquea el ratón en el centro de la pantalla.
+//  - (30/11) Teleport() para checkpoints / KillZone y StartPosition.
 [RequireComponent(typeof(Rigidbody))]
 [RequireComponent(typeof(GroundDetector))]
 public class PlayerMovement : MonoBehaviour
@@ -36,6 +38,7 @@ public class PlayerMovement : MonoBehaviour
     // Lectura para otros scripts (pasos, animaciones, HUD...)
     public bool IsGrounded => gd != null && gd.grounded && graceTimer <= 0f;
     public Vector3 HorizontalVelocity { get; private set; }
+    public Vector3 StartPosition { get; private set; }   // dónde empezó la partida
 
     Rigidbody rb;
     GroundDetector gd;
@@ -54,6 +57,7 @@ public class PlayerMovement : MonoBehaviour
         gd.groundedDown.AddListener(OnLanded);
         gd.groundedUp.AddListener(OnLeftGround);
         lastPos = rb.position;
+        StartPosition = rb.position;
 
         if (lockCursor)
         {
@@ -184,6 +188,25 @@ public class PlayerMovement : MonoBehaviour
     {
         extraJumpsLeft = 0;
         onLanded?.Invoke();
+    }
+
+    // ---------- Teletransporte (checkpoints, caídas) ----------
+
+    /// Mueve al jugador a una posición al instante, sin inercia.
+    public void Teleport(Vector3 position)
+    {
+        if (rb == null) rb = GetComponent<Rigidbody>();
+        Vector3 delta = position - rb.position;
+        rb.position = position;
+        transform.position = position;
+        rb.linearVelocity = Vector3.zero;
+        currentMov = Vector3.zero;
+        lastPos = position;
+        jumpRequested = false;
+        Physics.SyncTransforms();
+        // Avisa a Cinemachine para que la cámara no "viaje" desde el sitio anterior
+        foreach (Transform t in GetComponentsInChildren<Transform>())
+            CinemachineCore.OnTargetObjectWarped(t, delta);
     }
 
     // ---------- Datos del modo ----------
