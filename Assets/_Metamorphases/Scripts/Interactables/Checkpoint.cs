@@ -37,6 +37,10 @@ public class Checkpoint : MonoBehaviour
         OnRespawn?.Invoke();
     }
 
+    /// v2 · Olvida el checkpoint activo (lo llama SceneFlow al cambiar de escena:
+    /// si vuelves al menú y empiezas otra vez, no reapareces en el de la partida anterior).
+    public static void ClearActive() => activePosition = null;
+
     // Al empezar una partida nueva no debe quedar el checkpoint de la anterior
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics() { activePosition = null; OnRespawn = null; }

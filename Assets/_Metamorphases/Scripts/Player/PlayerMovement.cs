@@ -9,6 +9,11 @@ using UnityEngine.Events;
 //  - Control en el aire y cuerpo siempre mirando hacia donde mira la cámara.
 //  - Bloquea el ratón en el centro de la pantalla.
 //  - (30/11) Teleport() para checkpoints / KillZone y StartPosition.
+//  - (06/12) Colisiones v2:
+//      · Collider sin fricción -> ya no se queda pegado a las paredes al saltar contra ellas.
+//      · Suelo propio: solo cuenta como suelo lo que es "pisable" (ni paredes ni triggers).
+//      · Sube escalones solo (hasta Max Step Height) y baja escaleras pegado al suelo.
+//      · Sin gravedad mientras está en el suelo -> no resbala en rampas.
 [RequireComponent(typeof(Rigidbody))]
 [RequireComponent(typeof(GroundDetector))]
 public class PlayerMovement : MonoBehaviour
@@ -23,6 +28,18 @@ public class PlayerMovement : MonoBehaviour
     [Range(0, 1)] public float speedMovementSideways = 0.85f;
     [Range(0, 1)] public float speedMovementBackwards = 0.7f;
 
+    [Header("Suelo, escalones y paredes")]
+    [Tooltip("Capas que cuentan como suelo / escalón (por defecto: todas)")]
+    public LayerMask groundMask = ~0;
+    [Tooltip("Inclinación máxima que se puede pisar (grados). Más inclinado = pared")]
+    [Range(0f, 89f)] public float maxSlopeAngle = 50f;
+    [Tooltip("Altura máxima de un escalón que se sube solo (m)")]
+    public float maxStepHeight = 0.35f;
+    [Tooltip("Al bajar escaleras o pequeños desniveles, se queda pegado al suelo en vez de 'saltar'")]
+    public bool snapToGround = true;
+    [Tooltip("Pone un material sin fricción al collider del jugador (evita quedarse pegado a las paredes)")]
+    public bool noFrictionCollider = true;
+
     [Header("Valores si no hay ModeManager en la escena")]
     public float fallbackSpeed = 6f;
     public float fallbackJump = 5f;
@@ -30,34 +47,48 @@ public class PlayerMovement : MonoBehaviour
     [Header("Ratón")]
     public bool lockCursor = true;
 
+    // Cuando sube/baja un escalón de golpe (metros, + sube / - baja). Lo usa CameraStepSmoothing.
+    public event System.Action<float> onStepped;
+
     [Header("Eventos (sonidos, partículas...)")]
     public UnityEvent onJump;
     public UnityEvent onExtraJump;   // doble salto (sonido distinto, SDD)
     public UnityEvent onLanded;
 
     // Lectura para otros scripts (pasos, animaciones, HUD...)
-    public bool IsGrounded => gd != null && gd.grounded && graceTimer <= 0f;
+    public bool IsGrounded => groundedRaw && graceTimer <= 0f;
     public Vector3 HorizontalVelocity { get; private set; }
     public Vector3 StartPosition { get; private set; }   // dónde empezó la partida
 
     Rigidbody rb;
     GroundDetector gd;
+    CapsuleCollider capsule;
     Vector3 currentMov;      // dirección + intensidad suavizadas (0..1)
     bool jumpRequested;
     int extraJumpsLeft;
     float graceTimer;        // tras saltar, ignora el suelo un instante
     Vector3 lastPos;
+    bool groundedRaw;        // toca suelo pisable (sin contar el tiempo de gracia)
+
+    const float Skin = 0.02f;
+    readonly RaycastHit[] hitBuffer = new RaycastHit[16];
+    readonly Collider[] overlapBuffer = new Collider[16];
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
         gd = GetComponent<GroundDetector>();
+        capsule = GetComponentInChildren<CapsuleCollider>();
         if (cam == null) cam = Camera.main;
         rb.interpolation = RigidbodyInterpolation.Interpolate;
-        gd.groundedDown.AddListener(OnLanded);
-        gd.groundedUp.AddListener(OnLeftGround);
+        rb.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
         lastPos = rb.position;
         StartPosition = rb.position;
+
+        if (capsule == null)
+            Debug.LogWarning("PlayerMovement: no hay CapsuleCollider en el jugador; no se subirán escalones automáticamente.");
+
+        if (noFrictionCollider) ApplyNoFriction();
 
         if (lockCursor)
         {
@@ -82,10 +113,20 @@ public class PlayerMovement : MonoBehaviour
         HorizontalVelocity = new Vector3(delta.x, 0f, delta.z);
         lastPos = rb.position;
 
+        // Suelo: lo calculamos aquí (y no con los eventos del GroundDetector)
+        // para no confundir paredes o triggers con suelo.
+        bool wasGrounded = groundedRaw;
+        groundedRaw = CheckGround();
+        if (groundedRaw && !wasGrounded) OnLanded();
+        else if (!groundedRaw && wasGrounded) OnLeftGround();
+
         Vector3 wish = GetWishDirection();
         Quaternion bodyRot = GetBodyRotation();
 
         HandleJump(wish);
+
+        // En el suelo no hay gravedad (no resbala en rampas); en el aire sí.
+        rb.useGravity = !IsGrounded;
 
         if (IsGrounded)
             GroundMove(wish, bodyRot, dt);
@@ -142,6 +183,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Jump(Vector3 horizontalVelocity, float force)
     {
+        rb.useGravity = true;
         rb.linearVelocity = new Vector3(horizontalVelocity.x, force, horizontalVelocity.z);
         graceTimer = 0.15f;
     }
@@ -150,10 +192,23 @@ public class PlayerMovement : MonoBehaviour
     {
         float lerp = wish.magnitude > currentMov.magnitude ? movementAcceleration : movementDeceleration;
         currentMov = Vector3.Lerp(currentMov, wish, lerp * dt);
-        // En el suelo manda rb.Move: quitamos la inercia horizontal que venga del aire
-        // para no patinar al aterrizar (se conserva la vertical = gravedad).
-        rb.linearVelocity = new Vector3(0f, rb.linearVelocity.y, 0f);
-        rb.Move(rb.position + currentMov * Speed() * dt, bodyRot);
+        // En el suelo manda rb.Move: quitamos toda la inercia que venga del aire
+        // para no patinar al aterrizar.
+        rb.linearVelocity = Vector3.zero;
+
+        Vector3 step = currentMov * Speed() * dt;
+        Vector3 target = rb.position + step;
+
+        // 1) ¿Hay un escalón delante? -> subirlo.
+        // 2) Si no: deslizar por las paredes (no meterse dentro = no temblar) y,
+        //    si hay un pequeño desnivel debajo, bajarlo.
+        if (!TryStepUp(step, ref target))
+        {
+            target = rb.position + SlideAlongWalls(rb.position, step);
+            if (snapToGround) SnapDown(ref target);
+        }
+
+        rb.Move(target, bodyRot);
     }
 
     void AirMove(Vector3 wish, Quaternion bodyRot, float dt)
@@ -169,6 +224,12 @@ public class PlayerMovement : MonoBehaviour
             Vector3 target = wish * Speed();
             horizontal = Vector3.MoveTowards(horizontal, target, airControl * Speed() * 4f * dt);
         }
+        // Si vamos contra una pared, quitamos la parte de la velocidad que la empuja
+        if (horizontal.sqrMagnitude > 0.0001f && capsule != null)
+        {
+            Vector3 slid = SlideAlongWalls(rb.position, horizontal * dt);
+            horizontal = slid / dt;
+        }
         rb.linearVelocity = new Vector3(horizontal.x, v.y, horizontal.z);
         rb.MoveRotation(bodyRot);
         currentMov = horizontal / Mathf.Max(Speed(), 0.01f); // para aterrizar sin frenazo
@@ -178,6 +239,7 @@ public class PlayerMovement : MonoBehaviour
     void OnLeftGround()
     {
         if (graceTimer > 0f) return; // ha sido un salto: ya está gestionado
+        rb.useGravity = true;
         Vector3 h = currentMov * Speed();
         rb.linearVelocity = new Vector3(h.x, rb.linearVelocity.y, h.z);
         ModeData data = CurrentData();
@@ -188,6 +250,210 @@ public class PlayerMovement : MonoBehaviour
     {
         extraJumpsLeft = 0;
         onLanded?.Invoke();
+    }
+
+    // ---------- Suelo ----------
+
+    // Misma esfera que el GroundDetector (usa sus Height / Radius / Length),
+    // pero ignorando triggers, el propio jugador y las superficies demasiado inclinadas.
+    bool CheckGround()
+    {
+        Vector3 origin = rb.position + Vector3.up * gd.height;
+        int n = Physics.SphereCastNonAlloc(origin, gd.radius, Vector3.down, hitBuffer, gd.length,
+                                           groundMask, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
+        {
+            RaycastHit h = hitBuffer[i];
+            if (IsSelf(h.collider) || h.distance <= 0f) continue;
+            if (IsWalkable(h.normal)) return true;
+
+            // La esfera ha tocado una arista (borde de un escalón): mira la cara de arriba de verdad
+            if (Physics.Raycast(h.point + Vector3.up * 0.05f, Vector3.down, out RaycastHit top, 0.1f,
+                                groundMask, QueryTriggerInteraction.Ignore)
+                && !IsSelf(top.collider) && IsWalkable(top.normal))
+                return true;
+        }
+        return false;
+    }
+
+    // ---------- Escalones ----------
+
+    // Si delante (a la altura de los pies) hay algo "vertical" cuya parte de arriba
+    // está a menos de Max Step Height y cabemos encima, levanta el destino hasta arriba.
+    bool TryStepUp(Vector3 step, ref Vector3 target)
+    {
+        if (capsule == null || maxStepHeight <= 0f) return false;
+        float dist = step.magnitude;
+        if (dist < 0.0001f) return false;
+        Vector3 dir = step / dist;
+
+        GetCapsule(rb.position, out Vector3 top, out Vector3 bottom, out float r);
+        float feetY = bottom.y - r;
+        Vector3 side = Vector3.Cross(Vector3.up, dir);
+
+        // 3 rayos bajos (centro, izquierda y derecha) a ras de los pies
+        for (int i = -1; i <= 1; i++)
+        {
+            Vector3 low = new Vector3(bottom.x, feetY + Skin * 2f, bottom.z) + side * (i * r * 0.7f);
+            if (!Raycast(low, dir, r + dist + 0.05f, out RaycastHit wall)) continue;
+            if (IsWalkable(wall.normal)) continue;                       // es una rampa: se sube andando
+            if (Vector3.Dot(dir, -wall.normal) < 0.3f) continue;          // la rozamos de lado: no es para subir
+
+            // Desde arriba, buscamos la cara superior del escalón
+            Vector3 above = wall.point + dir * 0.05f;
+            above.y = feetY + maxStepHeight + Skin;
+            if (!Raycast(above, Vector3.down, maxStepHeight + Skin, out RaycastHit stepTop)) continue;
+            if (!IsWalkable(stepTop.normal)) continue;
+
+            float rise = stepTop.point.y - feetY;
+            if (rise <= Skin || rise > maxStepHeight) continue;
+
+            // ¿Cabemos encima? (que no haya techo ni pared justo ahí)
+            Vector3 offset = Vector3.up * (rise + Skin) + dir * dist;
+            if (CapsuleBlocked(top + offset, bottom + offset, r * 0.95f)) continue;
+
+            target = rb.position + offset;
+            onStepped?.Invoke(offset.y);
+            return true;
+        }
+        return false;
+    }
+
+    // Al bajar escaleras: si justo debajo del destino hay suelo a menos de Max Step Height, bájalo.
+    void SnapDown(ref Vector3 target)
+    {
+        if (capsule == null) return;
+        GetCapsule(target, out _, out Vector3 bottom, out float r);
+        float feetY = bottom.y - r;
+
+        if (!Raycast(bottom, Vector3.down, r + maxStepHeight, out RaycastHit h)) return;
+        if (!IsWalkable(h.normal)) return;
+
+        float drop = feetY - h.point.y;
+        if (drop > Skin && drop <= maxStepHeight)
+        {
+            target.y -= drop;
+            if (drop > 0.05f) onStepped?.Invoke(-drop);   // solo los escalones de verdad
+        }
+    }
+
+    // ---------- Paredes ----------
+
+    // Lanza la cápsula (sin la parte de los pies, que es cosa de los escalones) en la dirección
+    // del movimiento. Si choca con una pared, avanza hasta tocarla y el resto del movimiento
+    // lo convierte en deslizamiento paralelo a la pared. Así nunca se mete dentro de ella.
+    Vector3 SlideAlongWalls(Vector3 from, Vector3 move)
+    {
+        if (capsule == null) return move;
+        Vector3 result = Vector3.zero;
+        Vector3 pos = from;
+
+        for (int iter = 0; iter < 3; iter++)
+        {
+            float dist = move.magnitude;
+            if (dist < 0.0001f) break;
+            Vector3 dir = move / dist;
+
+            GetCapsule(pos, out Vector3 top, out Vector3 bottom, out float r);
+            Vector3 castBottom = bottom + Vector3.up * maxStepHeight;
+            if (castBottom.y > top.y) castBottom = top;
+            float castR = r - Skin;
+
+            if (!CapsuleCast(top, castBottom, castR, dir, dist + Skin * 2f, out RaycastHit hit)
+                || IsWalkable(hit.normal))
+            {
+                result += move;
+                break;
+            }
+
+            // Avanza hasta quedarse justo antes de la pared
+            float allowed = Mathf.Max(hit.distance - Skin * 2f, 0f);
+            Vector3 advance = dir * allowed;
+            result += advance;
+            pos += advance;
+
+            // Lo que falta, proyectado sobre la pared (solo en horizontal)
+            Vector3 n = hit.normal; n.y = 0f;
+            if (n.sqrMagnitude < 0.0001f) break;
+            n.Normalize();
+            Vector3 remaining = move - advance;
+            move = remaining - n * Vector3.Dot(remaining, n);
+            move.y = 0f;
+        }
+        return result;
+    }
+
+    // CapsuleCast que ignora triggers y al propio jugador (impacto más cercano)
+    bool CapsuleCast(Vector3 top, Vector3 bottom, float r, Vector3 dir, float distance, out RaycastHit closest)
+    {
+        closest = default;
+        int n = Physics.CapsuleCastNonAlloc(top, bottom, r, dir, hitBuffer, distance, groundMask, QueryTriggerInteraction.Ignore);
+        float best = float.MaxValue;
+        bool found = false;
+        for (int i = 0; i < n; i++)
+        {
+            RaycastHit h = hitBuffer[i];
+            if (IsSelf(h.collider) || h.distance <= 0f) continue;   // distance 0 = ya solapado al empezar
+            if (h.distance < best) { best = h.distance; closest = h; found = true; }
+        }
+        return found;
+    }
+
+    // ---------- Ayudas de física ----------
+
+    bool IsWalkable(Vector3 normal) => Vector3.Angle(normal, Vector3.up) <= maxSlopeAngle;
+
+    bool IsSelf(Collider c) => c.attachedRigidbody == rb || c.transform.IsChildOf(transform);
+
+    // Raycast que ignora triggers y al propio jugador (devuelve el impacto más cercano)
+    bool Raycast(Vector3 origin, Vector3 dir, float distance, out RaycastHit closest)
+    {
+        closest = default;
+        int n = Physics.RaycastNonAlloc(origin, dir, hitBuffer, distance, groundMask, QueryTriggerInteraction.Ignore);
+        float best = float.MaxValue;
+        bool found = false;
+        for (int i = 0; i < n; i++)
+        {
+            if (IsSelf(hitBuffer[i].collider)) continue;
+            if (hitBuffer[i].distance < best) { best = hitBuffer[i].distance; closest = hitBuffer[i]; found = true; }
+        }
+        return found;
+    }
+
+    bool CapsuleBlocked(Vector3 top, Vector3 bottom, float r)
+    {
+        int n = Physics.OverlapCapsuleNonAlloc(top, bottom, r, overlapBuffer, groundMask, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
+            if (!IsSelf(overlapBuffer[i])) return true;
+        return false;
+    }
+
+    // Centros de las dos esferas de la cápsula (en mundo) si el jugador estuviera en "position".
+    void GetCapsule(Vector3 position, out Vector3 top, out Vector3 bottom, out float r)
+    {
+        Transform t = capsule.transform;
+        Vector3 s = t.lossyScale;
+        r = capsule.radius * Mathf.Max(Mathf.Abs(s.x), Mathf.Abs(s.z));
+        float h = Mathf.Max(capsule.height * Mathf.Abs(s.y), r * 2f);
+        Vector3 offset = t.TransformPoint(capsule.center) - transform.position;
+        Vector3 center = position + offset;
+        float half = h * 0.5f - r;
+        top = center + Vector3.up * half;
+        bottom = center - Vector3.up * half;
+    }
+
+    void ApplyNoFriction()
+    {
+        var mat = new PhysicsMaterial("PM_Player_SinFriccion")
+        {
+            dynamicFriction = 0f,
+            staticFriction = 0f,
+            bounciness = 0f,
+            frictionCombine = PhysicsMaterialCombine.Minimum,
+            bounceCombine = PhysicsMaterialCombine.Minimum
+        };
+        foreach (Collider c in GetComponentsInChildren<Collider>())
+            if (!c.isTrigger) c.sharedMaterial = mat;
     }
 
     // ---------- Teletransporte (checkpoints, caídas) ----------
@@ -217,5 +483,17 @@ public class PlayerMovement : MonoBehaviour
     {
         ModeData data = CurrentData();
         return data != null ? data.moveSpeed : fallbackSpeed;
+    }
+
+    void OnDrawGizmosSelected()
+    {
+        CapsuleCollider c = capsule != null ? capsule : GetComponentInChildren<CapsuleCollider>();
+        if (c == null) return;
+        capsule = c;
+        GetCapsule(transform.position, out _, out Vector3 bottom, out float r);
+        float feetY = bottom.y - r;
+        Gizmos.color = new Color(0.2f, 1f, 0.4f, 0.8f);
+        Vector3 p = new Vector3(transform.position.x, feetY + maxStepHeight, transform.position.z);
+        Gizmos.DrawLine(p - transform.right * r, p + transform.right * r);   // altura máxima de escalón
     }
 }

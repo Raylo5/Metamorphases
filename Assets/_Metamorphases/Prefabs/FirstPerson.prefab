@@ -319,6 +319,13 @@ MonoBehaviour:
   movementDeceleration: 12
   speedMovementSideways: 0.85
   speedMovementBackwards: 0.7
+  groundMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  maxSlopeAngle: 50
+  maxStepHeight: 0.5
+  snapToGround: 1
+  noFrictionCollider: 1
   fallbackSpeed: 6
   fallbackJump: 5
   lockCursor: 1
@@ -658,7 +665,7 @@ Transform:
   m_GameObject: {fileID: 4952086302151195928}
   serializedVersion: 2
   m_LocalRotation: {x: 0.000000017440566, y: -0.000000026877212, z: 4.687538e-16, w: 1}
-  m_LocalPosition: {x: 0, y: 1.3699999, z: 7.75}
+  m_LocalPosition: {x: 0, y: 1.3699999, z: 3}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -952,6 +959,7 @@ GameObject:
   - component: {fileID: 8109096035886901127}
   - component: {fileID: 5398065115044598544}
   - component: {fileID: 163749888618492791}
+  - component: {fileID: 4184544754030854849}
   - component: {fileID: 8344192869192399758}
   m_Layer: 0
   m_Name: FirstPersonCamera
@@ -1065,6 +1073,21 @@ MonoBehaviour:
       Wait: 1
       Time: 2
     Restrictions: 0
+--- !u!114 &4184544754030854849
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6436263297089306113}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 020906a884fe29c49adbcd326f1f3a15, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraStepSmoothing
+  player: {fileID: 0}
+  smoothSpeed: 20
+  maxOffset: 0.5
 --- !u!114 &8344192869192399758
 MonoBehaviour:
   m_ObjectHideFlags: 0

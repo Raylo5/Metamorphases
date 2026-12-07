@@ -6,8 +6,13 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/SampleScene.unity
-    guid: 99c9720ab356a0642a771bea13969a05
+    path: Assets/_Metamorphases/Scenes/SC_MainMenu.unity
+    guid: fe1e78a7e3a94404f83de6966ad1f339
+  - enabled: 1
+    path: Assets/_Metamorphases/Scenes/SC_Tutorial.unity
+    guid: 914d5953d4971584f8e96fd811969bb3
+  - enabled: 1
+    path: Assets/_Metamorphases/Scenes/SC_Test_Core.unity
+    guid: ce9009c9021832e4e8bb3fffd5f585eb
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
-  m_UseUCBPForAssetBundles: 0
