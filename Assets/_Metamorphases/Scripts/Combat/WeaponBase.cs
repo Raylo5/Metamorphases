@@ -9,7 +9,7 @@ public abstract class WeaponBase : MonoBehaviour
     [Header("Arma")]
     [Tooltip("Color/modo al que pertenece esta arma")]
     public ColorMode mode = ColorMode.Blue;
-    [Tooltip("Modelo visual del arma (se enciende al equiparla)")]
+    [Tooltip("Modelo visual del arma (se enciende al equiparla). Si se deja vacío, usa el primer hijo de este objeto")]
     public GameObject model;
 
     [Header("Eventos (sonidos, partículas...)")]
@@ -27,6 +27,8 @@ public abstract class WeaponBase : MonoBehaviour
     {
         aim = aimTransform;
         hitMask = mask;
+        // Si no se ha arrastrado el modelo, se usa el primer hijo (p. ej. SwingPivot o el FBX del arma)
+        if (model == null && transform.childCount > 0) model = transform.GetChild(0).gameObject;
     }
 
     public virtual void Equip()
@@ -46,6 +48,10 @@ public abstract class WeaponBase : MonoBehaviour
 
     // Lo llama WeaponController cada frame mientras el arma está equipada.
     public abstract void Tick(bool attackPressed, bool attackHeld, bool attackReleased);
+
+    // Click derecho (ataque secundario). Se llama ANTES que Tick. Por defecto no hace nada:
+    // cada arma lo usa a su manera (cañón: apuntar · espada: bloquear).
+    public virtual void TickSecondary(bool pressed, bool held, bool released) { }
 
     // ---------- Ayudas para golpear ----------
 
