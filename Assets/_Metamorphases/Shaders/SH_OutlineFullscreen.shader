@@ -10,7 +10,7 @@ Shader "Metamorphases/OutlineFullscreen"
     Properties
     {
         _OutlineColor ("Color del contorno", Color) = (0.08, 0.08, 0.1, 1)
-        _Thickness ("Grosor (píxeles)", Range(0.5, 4)) = 1.2
+        _Thickness ("Grosor (píxeles)", Range(0.5, 4)) = 1
         _DepthThreshold ("Sensibilidad a la profundidad", Range(0.005, 1)) = 0.08
         _NormalThreshold ("Sensibilidad a las esquinas", Range(0.05, 2)) = 0.4
         _ModeColorMix ("Teñir con el color del modo", Range(0, 1)) = 0
@@ -53,8 +53,12 @@ Shader "Metamorphases/OutlineFullscreen"
                 float2 uv = i.texcoord;
                 half4 col = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, uv);
 
-                // Tamaño de un píxel en UV, multiplicado por el grosor
-                float2 px = (_ScreenParams.zw - 1.0) * _Thickness;
+                // Tamaño de un píxel en UV, multiplicado por el grosor.
+                // (v2, T033) Se mide con ddx/ddy sobre la UV: así es el píxel REAL del búfer que se
+                // está dibujando, también cuando PixelArtCamera baja la resolución (Render Scale).
+                // Antes usaba _ScreenParams, que en Play con Render Scale < 1 no coincidía y las
+                // líneas desaparecían.
+                float2 px = float2(abs(ddx(uv.x)), abs(ddy(uv.y))) * _Thickness;
                 float2 uvA = uv + float2( px.x,  px.y);
                 float2 uvB = uv + float2(-px.x, -px.y);
                 float2 uvC = uv + float2(-px.x,  px.y);
