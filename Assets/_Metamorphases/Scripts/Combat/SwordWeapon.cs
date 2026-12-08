@@ -6,6 +6,8 @@ using UnityEngine.Events;
 // Pulsar ataque = corte. Si vuelves a pulsar durante un corte, el siguiente se encadena.
 // Si tardas más que "Combo Window" en volver a pulsar, el combo vuelve al 1er corte.
 // El 3er corte es más lento, hace más daño y es de tipo Heavy (SDD: más largo y grave).
+// T022 · Click derecho mantenido = bloqueo: la espada se pone en guardia (horizontal delante)
+//        y no se puede atacar mientras se bloquea. IsBlocking queda para los enemigos/proyectiles.
 public class SwordWeapon : WeaponBase
 {
     [System.Serializable]
@@ -38,8 +40,20 @@ public class SwordWeapon : WeaponBase
     [Tooltip("Pivote que gira al cortar (el padre del modelo). Si está vacío, usa el modelo")]
     public Transform swingPivot;
 
+    [Header("Bloqueo (click derecho) · T022")]
+    [Tooltip("Giro del pivote en guardia (sobre el reposo). Z negativa = la hoja se tumba hacia la derecha")]
+    public Vector3 blockEuler = new Vector3(-12f, 15f, -65f);
+    [Tooltip("Rapidez con la que se pone en guardia y vuelve")]
+    public float blockSpeed = 7f;
+
     [Header("Eventos extra")]
     public UnityEvent<int> onSlash;   // 0, 1 o 2 (para que el 3er corte suene distinto)
+    public UnityEvent onBlockStart;   // sonido de bloqueo (SDD)
+    public UnityEvent onBlockEnd;
+
+    public bool IsBlocking { get; private set; }
+    float blockT;                      // 0 = reposo, 1 = en guardia
+    bool blockHeld;
 
     int nextIndex;
     float comboTimer;
@@ -58,8 +72,13 @@ public class SwordWeapon : WeaponBase
         base.Unequip(silent);
         attacking = queued = false;
         nextIndex = 0;
+        blockHeld = false; blockT = 0f;
+        if (IsBlocking) { IsBlocking = false; if (!silent) onBlockEnd?.Invoke(); }
         if (swingPivot != null) swingPivot.localRotation = restRotation;
     }
+
+    // Click derecho (lo llama WeaponController antes que Tick)
+    public override void TickSecondary(bool pressed, bool held, bool released) => blockHeld = held;
 
     public override void Tick(bool attackPressed, bool attackHeld, bool attackReleased)
     {
@@ -68,6 +87,22 @@ public class SwordWeapon : WeaponBase
             comboTimer -= Time.deltaTime;
             if (comboTimer <= 0f) nextIndex = 0;   // se ha tardado demasiado: combo reiniciado
         }
+
+        // --- Bloqueo: solo cuando no se está cortando ---
+        bool wantBlock = blockHeld && !attacking;
+        if (wantBlock != IsBlocking)
+        {
+            IsBlocking = wantBlock;
+            if (IsBlocking) { queued = false; onBlockStart?.Invoke(); }
+            else onBlockEnd?.Invoke();
+        }
+        if (!attacking && swingPivot != null)
+        {
+            blockT = Mathf.MoveTowards(blockT, IsBlocking ? 1f : 0f, blockSpeed * Time.deltaTime);
+            float k = blockT * blockT * (3f - 2f * blockT);   // suavizado
+            swingPivot.localRotation = restRotation * Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(blockEuler), k);
+        }
+        if (IsBlocking) return;                     // en guardia no se ataca
 
         if (!attackPressed) return;
         if (attacking) queued = true;               // se encadena al acabar el corte actual

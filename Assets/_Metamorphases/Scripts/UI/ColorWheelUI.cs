@@ -12,6 +12,8 @@ using Unity.Cinemachine;
 //    Apuntar arriba (o no mover el ratón) = quedarse igual.
 //  - Soltar R: se pide el cambio a ModeManager (que decide si se puede por el cooldown).
 //  - Opcional: cámara lenta mientras eliges y tiempo mínimo de pulsación (anti-pulsación sin querer).
+//  - Si hay un ColorWheel3D en la escena, la rueda que se ve es el modelo 3D de la muñequera
+//    (los paneles de UI de arriba se pueden dejar vacíos) y los tercios de la pantalla siguen al modelo.
 public class ColorWheelUI : MonoBehaviour
 {
     [System.Serializable]
@@ -22,7 +24,11 @@ public class ColorWheelUI : MonoBehaviour
         public RectTransform root;
     }
 
-    [Header("Rueda grande (al mantener R)")]
+    [Header("Rueda 3D (modelo de la muñequera)")]
+    [Tooltip("Vacío = se busca solo. Si existe, se usa el modelo 3D en lugar de los paneles de UI")]
+    public ColorWheel3D wheel3D;
+
+    [Header("Rueda grande (al mantener R) · UI antigua, opcional")]
     [Tooltip("Panel de la rueda grande, centrado en pantalla")]
     public GameObject wheelRoot;
     [Tooltip("En orden de la rueda (sentido horario): Azul, Rojo, Amarillo")]
@@ -67,6 +73,7 @@ public class ColorWheelUI : MonoBehaviour
     void Start()
     {
         if (wheelRoot != null) wheelRoot.SetActive(false);
+        if (wheel3D == null) wheel3D = FindAnyObjectByType<ColorWheel3D>();
         if (cameraInputController == null)
             cameraInputController = FindAnyObjectByType<CinemachineInputAxisController>();
         if (cameraInputController == null)
@@ -140,6 +147,9 @@ public class ColorWheelUI : MonoBehaviour
             Slot s = slots[i];
             int offset = (i - activeIndex + slots.Length) % slots.Length; // 0 = activo
             slotAngles[i] = offset * 120f;
+            // Con el modelo 3D, el ángulo de cada color es el que tiene en el modelo (activo arriba)
+            if (wheel3D != null && wheel3D.isActiveAndEnabled)
+                slotAngles[i] = wheel3D.ScreenAngle(s.mode, mm.CurrentMode);
             if (s.root == null) continue;
             float rad = slotAngles[i] * Mathf.Deg2Rad;
             s.root.anchoredPosition = new Vector2(Mathf.Sin(rad), Mathf.Cos(rad)) * slotRadius;
@@ -164,6 +174,7 @@ public class ColorWheelUI : MonoBehaviour
     {
         IsOpen = false;
         if (wheelRoot != null) wheelRoot.SetActive(false);
+        if (wheel3D != null) wheel3D.SetHovered(ColorMode.None);
         if (cameraInputController != null) cameraInputController.enabled = true;
 
         if (slowMotionScale < 1f)
@@ -207,6 +218,7 @@ public class ColorWheelUI : MonoBehaviour
 
         if (best == hovered) return;
         hovered = best;
+        if (wheel3D != null) wheel3D.SetHovered(hovered != null ? hovered.mode : ColorMode.None);
         foreach (Slot s in slots)
             if (s.root != null) s.root.localScale = Vector3.one * (s == hovered ? highlightScale : 1f);
         if (hovered != null) onSlotHovered?.Invoke();

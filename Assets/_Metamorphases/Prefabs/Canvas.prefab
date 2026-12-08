@@ -390,17 +390,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f8b3e643bd228e82152c5de65c08745, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  wheelRoot: {fileID: 6268941983173992886}
+  wheel3D: {fileID: 0}
+  wheelRoot: {fileID: 0}
   slots:
   - mode: 1
-    root: {fileID: 3507898427948745818}
+    root: {fileID: 0}
   - mode: 2
-    root: {fileID: 1337959010401041203}
+    root: {fileID: 0}
   - mode: 3
-    root: {fileID: 931133808636953718}
+    root: {fileID: 0}
   slotRadius: 160
   cameraInputController: {fileID: 0}
-  activeIndicator: {fileID: 8452706160914100078}
+  activeIndicator: {fileID: 0}
   noColorTint: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   cooldownAlpha: 0.35
   deadZone: 40
@@ -572,7 +573,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &3944632251940797284
 RectTransform:
   m_ObjectHideFlags: 0
@@ -784,7 +785,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &3507898427948745818
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1456,7 +1457,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1337959010401041203
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2251,7 +2252,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4006086893124012079
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2827,7 +2828,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &931133808636953718
 RectTransform:
   m_ObjectHideFlags: 0
