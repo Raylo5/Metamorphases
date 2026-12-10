@@ -81,6 +81,7 @@ public class WeaponController : MonoBehaviour
         // Con la rueda abierta (o el juego en pausa) no se ataca
         if ((wheel != null && wheel.IsOpen) || Time.timeScale == 0f)
         {
+            Current.CancelCharge();   // abrir la rueda o pausar corta la carga (no dispara el especial)
             Current.TickSecondary(false, false, false);
             Current.Tick(false, false, false);
             return;

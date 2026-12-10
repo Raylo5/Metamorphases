@@ -14,6 +14,12 @@ using UnityEngine.Events;
 //      · Suelo propio: solo cuenta como suelo lo que es "pisable" (ni paredes ni triggers).
 //      · Sube escalones solo (hasta Max Step Height) y baja escaleras pegado al suelo.
 //      · Sin gravedad mientras está en el suelo -> no resbala en rampas.
+//  - (10/12) Movimientos que piden las armas:
+//      · Dash(): dash horizontal a velocidad fija, sin gravedad (espada, T023).
+//      · Launch(): lanza al jugador con una velocidad (Shoryuken, T028).
+//      · AddImpulse(): empujón (retroceso del disparo cargado, T025). En el suelo frena solo.
+//      · SpeedMultiplier: multiplica la velocidad del modo (sprint de los guantes, T027).
+//      · ChargeSpeedMultiplier (10/12 v2): ralentiza mientras se carga un especial (espada y guantes).
 [RequireComponent(typeof(Rigidbody))]
 [RequireComponent(typeof(GroundDetector))]
 public class PlayerMovement : MonoBehaviour
@@ -47,6 +53,12 @@ public class PlayerMovement : MonoBehaviour
     [Header("Ratón")]
     public bool lockCursor = true;
 
+    [Header("Empujes de las armas (10/12)")]
+    [Tooltip("Frenada de un empujón en el suelo (m/s que pierde por segundo)")]
+    public float pushDeceleration = 20f;
+    [Tooltip("Un empujón con más subida que esto (m/s) despega al jugador del suelo")]
+    public float liftOffThreshold = 2f;
+
     // Cuando sube/baja un escalón de golpe (metros, + sube / - baja). Lo usa CameraStepSmoothing.
     public event System.Action<float> onStepped;
 
@@ -54,11 +66,18 @@ public class PlayerMovement : MonoBehaviour
     public UnityEvent onJump;
     public UnityEvent onExtraJump;   // doble salto (sonido distinto, SDD)
     public UnityEvent onLanded;
+    public UnityEvent onDashStart;
+    public UnityEvent onDashEnd;
 
     // Lectura para otros scripts (pasos, animaciones, HUD...)
     public bool IsGrounded => groundedRaw && graceTimer <= 0f;
     public Vector3 HorizontalVelocity { get; private set; }
     public Vector3 StartPosition { get; private set; }   // dónde empezó la partida
+    public bool IsDashing => dashTimer > 0f;
+    // Multiplica la velocidad del modo (1 = normal). Lo pone el arma equipada (sprint de los guantes).
+    public float SpeedMultiplier { get; set; } = 1f;
+    // Ralentización al cargar un ataque especial (1 = normal). La pone el arma que está cargando.
+    public float ChargeSpeedMultiplier { get; set; } = 1f;
 
     Rigidbody rb;
     GroundDetector gd;
@@ -69,6 +88,9 @@ public class PlayerMovement : MonoBehaviour
     float graceTimer;        // tras saltar, ignora el suelo un instante
     Vector3 lastPos;
     bool groundedRaw;        // toca suelo pisable (sin contar el tiempo de gracia)
+    Vector3 pushVelocity;    // empujón horizontal que frena solo (en el suelo)
+    Vector3 dashVelocity;
+    float dashTimer;
 
     const float Skin = 0.02f;
     readonly RaycastHit[] hitBuffer = new RaycastHit[16];
@@ -123,6 +145,8 @@ public class PlayerMovement : MonoBehaviour
         Vector3 wish = GetWishDirection();
         Quaternion bodyRot = GetBodyRotation();
 
+        if (dashTimer > 0f) { DashMove(bodyRot, dt); return; }
+
         HandleJump(wish);
 
         // En el suelo no hay gravedad (no resbala en rampas); en el aire sí.
@@ -167,7 +191,7 @@ public class PlayerMovement : MonoBehaviour
         ModeData data = CurrentData();
         if (IsGrounded)
         {
-            Jump(currentMov * Speed(), data != null ? data.jumpForce : fallbackJump);
+            Jump(currentMov * Speed() + pushVelocity, data != null ? data.jumpForce : fallbackJump);
             extraJumpsLeft = data != null ? data.extraJumps : 0;
             onJump?.Invoke();
         }
@@ -186,6 +210,7 @@ public class PlayerMovement : MonoBehaviour
         rb.useGravity = true;
         rb.linearVelocity = new Vector3(horizontalVelocity.x, force, horizontalVelocity.z);
         graceTimer = 0.15f;
+        pushVelocity = Vector3.zero;
     }
 
     void GroundMove(Vector3 wish, Quaternion bodyRot, float dt)
@@ -196,7 +221,8 @@ public class PlayerMovement : MonoBehaviour
         // para no patinar al aterrizar.
         rb.linearVelocity = Vector3.zero;
 
-        Vector3 step = currentMov * Speed() * dt;
+        Vector3 step = (currentMov * Speed() + pushVelocity) * dt;
+        pushVelocity = Vector3.MoveTowards(pushVelocity, Vector3.zero, pushDeceleration * dt);
         Vector3 target = rb.position + step;
 
         // 1) ¿Hay un escalón delante? -> subirlo.
@@ -240,7 +266,8 @@ public class PlayerMovement : MonoBehaviour
     {
         if (graceTimer > 0f) return; // ha sido un salto: ya está gestionado
         rb.useGravity = true;
-        Vector3 h = currentMov * Speed();
+        Vector3 h = currentMov * Speed() + pushVelocity;
+        pushVelocity = Vector3.zero;
         rb.linearVelocity = new Vector3(h.x, rb.linearVelocity.y, h.z);
         ModeData data = CurrentData();
         extraJumpsLeft = data != null ? data.extraJumps : 0;
@@ -250,6 +277,91 @@ public class PlayerMovement : MonoBehaviour
     {
         extraJumpsLeft = 0;
         onLanded?.Invoke();
+    }
+
+    // ---------- Movimientos de las armas (10/12) ----------
+
+    /// Dash horizontal: avanza a "velocity" (se ignora la Y) durante "duration" s, sin gravedad
+    /// y sin control. Se para antes si choca con una pared. Funciona también en el aire (cruzar huecos).
+    public void Dash(Vector3 velocity, float duration)
+    {
+        velocity.y = 0f;
+        if (velocity.sqrMagnitude < 0.0001f || duration <= 0f) return;
+        dashVelocity = velocity;
+        dashTimer = duration;
+        pushVelocity = Vector3.zero;
+        onDashStart?.Invoke();
+    }
+
+    public void CancelDash()
+    {
+        if (dashTimer > 0f) EndDash();
+    }
+
+    /// Lanza al jugador con esta velocidad (sustituye la que llevaba). Si estaba en el suelo,
+    /// recupera los saltos extra como en un salto normal (refillExtraJumps).
+    public void Launch(Vector3 velocity, bool refillExtraJumps = true)
+    {
+        if (rb == null) return;
+        bool wasOnGround = groundedRaw;
+        dashTimer = 0f;
+        pushVelocity = Vector3.zero;
+        rb.useGravity = true;
+        rb.linearVelocity = velocity;
+        graceTimer = 0.15f;
+        if (wasOnGround && refillExtraJumps)
+        {
+            ModeData data = CurrentData();
+            extraJumpsLeft = data != null ? data.extraJumps : 0;
+        }
+    }
+
+    /// Empujón (retroceso). En el suelo: si sube poco, desliza y frena solo; si sube mucho, despega.
+    /// En el aire: se suma a la velocidad que lleva.
+    public void AddImpulse(Vector3 velocity)
+    {
+        if (rb == null) return;
+        if (dashTimer > 0f) return;   // el dash manda
+        if (IsGrounded)
+        {
+            if (velocity.y < liftOffThreshold) { pushVelocity += new Vector3(velocity.x, 0f, velocity.z); return; }
+            Launch(currentMov * Speed() + pushVelocity + velocity, refillExtraJumps: false);
+            return;
+        }
+        rb.linearVelocity += velocity;
+    }
+
+    void DashMove(Quaternion bodyRot, float dt)
+    {
+        dashTimer -= dt;
+        rb.useGravity = false;
+        rb.linearVelocity = Vector3.zero;
+
+        Vector3 step = dashVelocity * dt;
+        Vector3 target = rb.position + step;
+        if (!(groundedRaw && TryStepUp(step, ref target)))
+        {
+            Vector3 moved = SlideAlongWalls(rb.position, step);
+            target = rb.position + moved;
+            if (groundedRaw && snapToGround) SnapDown(ref target);
+            // Casi no avanza: ha chocado de frente con una pared -> se acaba el dash
+            if (moved.sqrMagnitude < step.sqrMagnitude * 0.25f) dashTimer = 0f;
+        }
+        rb.Move(target, bodyRot);
+        if (dashTimer <= 0f) EndDash();
+    }
+
+    void EndDash()
+    {
+        dashTimer = 0f;
+        Vector3 dir = dashVelocity.normalized;
+        currentMov = dir;   // sale andando en esa dirección, sin frenazo
+        if (!groundedRaw)
+        {
+            rb.useGravity = true;
+            rb.linearVelocity = dir * Speed();
+        }
+        onDashEnd?.Invoke();
     }
 
     // ---------- Suelo ----------
@@ -467,6 +579,8 @@ public class PlayerMovement : MonoBehaviour
         transform.position = position;
         rb.linearVelocity = Vector3.zero;
         currentMov = Vector3.zero;
+        pushVelocity = Vector3.zero;
+        dashTimer = 0f;
         lastPos = position;
         jumpRequested = false;
         Physics.SyncTransforms();
@@ -482,7 +596,7 @@ public class PlayerMovement : MonoBehaviour
     float Speed()
     {
         ModeData data = CurrentData();
-        return data != null ? data.moveSpeed : fallbackSpeed;
+        return (data != null ? data.moveSpeed : fallbackSpeed) * SpeedMultiplier * ChargeSpeedMultiplier;
     }
 
     void OnDrawGizmosSelected()

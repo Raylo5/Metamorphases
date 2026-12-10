@@ -1,5 +1,37 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &1005564927796664807
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1585230475546945508}
+  m_Layer: 0
+  m_Name: SwordAnim
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1585230475546945508
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1005564927796664807}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 7781260563114817410}
+  m_Father: {fileID: 8288065643084783632}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1428344465726085649
 GameObject:
   m_ObjectHideFlags: 0
@@ -203,6 +235,8 @@ MonoBehaviour:
   fallbackSpeed: 6
   fallbackJump: 5
   lockCursor: 1
+  pushDeceleration: 20
+  liftOffThreshold: 2
   onJump:
     m_PersistentCalls:
       m_Calls: []
@@ -210,6 +244,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   onLanded:
+    m_PersistentCalls:
+      m_Calls: []
+  onDashStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onDashEnd:
     m_PersistentCalls:
       m_Calls: []
 --- !u!114 &3652065224804617139
@@ -305,6 +345,21 @@ MonoBehaviour:
   onHit:
     m_PersistentCalls:
       m_Calls: []
+  animator: {fileID: 0}
+  holdThreshold: 0.25
+  onChargeStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onChargeReady:
+    m_PersistentCalls:
+      m_Calls: []
+  onChargeCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  onChargedAttack:
+    m_PersistentCalls:
+      m_Calls: []
+  releaseWhenReady: 0
   combo:
   - duration: 0.35
     hitTime: 0.12
@@ -330,6 +385,17 @@ MonoBehaviour:
   swingPivot: {fileID: 8288065643084783632}
   blockEuler: {x: -12, y: 0, z: -55}
   blockSpeed: 7
+  chargeTime: 2
+  chargeMoveSpeed: 0.35
+  dashSpeed: 24
+  dashDuration: 0.25
+  dashDamage: 3
+  dashHitboxSize: {x: 1.4, y: 1.6, z: 1.6}
+  dashHitboxDistance: 0.9
+  chargeEuler: {x: 0, y: -20, z: -80}
+  chargePoseSpeed: 5
+  readyShake: 2.5
+  thrustDistance: 0.35
   onSlash:
     m_PersistentCalls:
       m_Calls: []
@@ -337,6 +403,9 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   onBlockEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  onDashStrike:
     m_PersistentCalls:
       m_Calls: []
 --- !u!1 &4276582384560690300
@@ -883,7 +952,23 @@ MonoBehaviour:
   onHit:
     m_PersistentCalls:
       m_Calls: []
+  animator: {fileID: 0}
+  holdThreshold: 0.25
+  onChargeStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onChargeReady:
+    m_PersistentCalls:
+      m_Calls: []
+  onChargeCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  onChargedAttack:
+    m_PersistentCalls:
+      m_Calls: []
+  releaseWhenReady: 0
   punchInterval: 0.12
+  inputBuffer: 0.15
   damage: 0.4
   reach: 1.1
   radius: 0.6
@@ -891,6 +976,43 @@ MonoBehaviour:
   rightHand: {fileID: 842742362925838115}
   punchDistance: 0.35
   returnSpeed: 20
+  staminaMax: 3
+  sprintMultiplier: 1.6
+  regenDelay: 0.6
+  regenRate: 1.2
+  exhaustedRecover: 1
+  exhaustedRegenFactor: 0.5
+  exhaustedSpeedMultiplier: 0.8
+  sprintWithShift: 1
+  chargeTime: 1.5
+  chargeMoveSpeed: 0.35
+  launchSpeed: 12
+  launchForward: 2
+  shoryukenDamage: 3
+  shoryukenHitTime: 0.35
+  shoryukenReach: 0.8
+  shoryukenHeight: 0.5
+  shoryukenRadius: 0.9
+  allowInAir: 1
+  keepDoubleJump: 1
+  chargeHandOffset: {x: 0, y: -0.1, z: -0.12}
+  uppercutHandOffset: {x: -0.08, y: 0.45, z: 0.25}
+  readyShake: 0.01
+  onSprintStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onSprintEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  onExhausted:
+    m_PersistentCalls:
+      m_Calls: []
+  onStaminaFull:
+    m_PersistentCalls:
+      m_Calls: []
+  onShoryuken:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &7623839352465255617
 GameObject:
   m_ObjectHideFlags: 0
@@ -982,7 +1104,23 @@ MonoBehaviour:
   onHit:
     m_PersistentCalls:
       m_Calls: []
+  animator: {fileID: 0}
+  holdThreshold: 0.25
+  onChargeStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onChargeReady:
+    m_PersistentCalls:
+      m_Calls: []
+  onChargeCancel:
+    m_PersistentCalls:
+      m_Calls: []
+  onChargedAttack:
+    m_PersistentCalls:
+      m_Calls: []
+  releaseWhenReady: 0
   fireRate: 6
+  inputBuffer: 0.15
   range: 60
   damage: 0.2
   muzzle: {fileID: 4438287037077837988}
@@ -1001,6 +1139,20 @@ MonoBehaviour:
   heatOnColor: {r: 1, g: 0.55, b: 0.25, a: 1}
   overheatBlinkColor: {r: 1, g: 1, b: 1, a: 1}
   overheatBlinkSpeed: 8
+  chargeTime: 3
+  chargedDamage: 5
+  chargedRange: 90
+  orbPrefab: {fileID: 0}
+  orbSpeed: 35
+  orbRadius: 0.25
+  orbVisualSize: 0.45
+  orbImpactPrefab: {fileID: 0}
+  chargedHeat: 0
+  playerRecoil: 7
+  chargedModelRecoil: 0.2
+  chargeShake: 0.006
+  coreChargeColor: {r: 1, g: 0.35, b: 0.2, a: 1}
+  coreReadyColor: {r: 1, g: 1, b: 1, a: 1}
   onOverheat:
     m_PersistentCalls:
       m_Calls: []
@@ -1011,6 +1163,12 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   onAimEnd:
+    m_PersistentCalls:
+      m_Calls: []
+  onDryFire:
+    m_PersistentCalls:
+      m_Calls: []
+  onOrbImpact:
     m_PersistentCalls:
       m_Calls: []
 --- !u!120 &6661043375283029448
@@ -1132,6 +1290,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8288065643084783632}
+  - component: {fileID: 1068977280479689863}
   m_Layer: 0
   m_Name: SwingPivot
   m_TagString: Untagged
@@ -1152,9 +1311,31 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 7781260563114817410}
+  - {fileID: 1585230475546945508}
   m_Father: {fileID: 8947366205828291918}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!95 &1068977280479689863
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9086994272348123191}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: d979e86675e7b434892cfb747dad29b0, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1001 &84788283703477889
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1612,7 +1793,7 @@ PrefabInstance:
   serializedVersion: 2
   m_Modification:
     serializedVersion: 3
-    m_TransformParent: {fileID: 8288065643084783632}
+    m_TransformParent: {fileID: 1585230475546945508}
     m_Modifications:
     - target: {fileID: -8736358257615931991, guid: b84ac24b53443f040b24c0434adc03b6, type: 3}
       propertyPath: m_CastShadows
@@ -1620,15 +1801,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: b84ac24b53443f040b24c0434adc03b6, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -0.15
+      value: -0.1500001
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: b84ac24b53443f040b24c0434adc03b6, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0.05
+      value: 0.049999934
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: b84ac24b53443f040b24c0434adc03b6, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0.67
+      value: 0.6700001
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: b84ac24b53443f040b24c0434adc03b6, type: 3}
       propertyPath: m_LocalRotation.w
@@ -1636,7 +1817,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: b84ac24b53443f040b24c0434adc03b6, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: -0
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: b84ac24b53443f040b24c0434adc03b6, type: 3}
       propertyPath: m_LocalRotation.y

@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -8,6 +9,9 @@ using UnityEngine.Events;
 // El 3er corte es más lento, hace más daño y es de tipo Heavy (SDD: más largo y grave).
 // T022 · Click derecho mantenido = bloqueo: la espada se pone en guardia (horizontal delante)
 //        y no se puede atacar mientras se bloquea. IsBlocking queda para los enemigos/proyectiles.
+// T023 (10/12) · Mantener ataque = cargar el dash-estocada (2 s desde que se pulsa): la espada se pone horizontal
+//        y tiembla cuando está lista. Al soltar: dash horizontal en la dirección en la que miras (también en el
+//        aire, para cruzar huecos) que golpea con tipo Charged todo lo que atraviesa (un golpe por objeto).
 public class SwordWeapon : WeaponBase
 {
     [System.Serializable]
@@ -46,12 +50,40 @@ public class SwordWeapon : WeaponBase
     [Tooltip("Rapidez con la que se pone en guardia y vuelve")]
     public float blockSpeed = 7f;
 
+    [Header("Dash-estocada cargado · T023")]
+    [Tooltip("Segundos desde que se pulsa hasta que está cargado (incluye el 'Hold Threshold')")]
+    public float chargeTime = 2f;
+    [Tooltip("Velocidad del jugador mientras carga (fracción de la normal)")]
+    [Range(0.05f, 1f)] public float chargeMoveSpeed = 0.35f;
+    [Tooltip("Velocidad del dash (m/s). Distancia = velocidad × duración")]
+    public float dashSpeed = 24f;
+    [Tooltip("Duración del dash (s). 24 × 0,25 = 6 m")]
+    public float dashDuration = 0.25f;
+    public float dashDamage = 3f;
+    [Tooltip("Caja de golpe del dash, delante del jugador en la dirección del dash")]
+    public Vector3 dashHitboxSize = new Vector3(1.4f, 1.6f, 1.6f);
+    public float dashHitboxDistance = 0.9f;
+    [Tooltip("Giro del pivote al cargar (sobre el reposo): la espada horizontal apuntando al frente")]
+    public Vector3 chargeEuler = new Vector3(0f, -20f, -80f);
+    [Tooltip("Rapidez con la que se pone horizontal al cargar")]
+    public float chargePoseSpeed = 5f;
+    [Tooltip("Temblor de la espada cuando la carga está lista (grados)")]
+    public float readyShake = 2.5f;
+    [Tooltip("Cuánto avanza la espada durante la estocada (m)")]
+    public float thrustDistance = 0.35f;
+
     [Header("Eventos extra")]
     public UnityEvent<int> onSlash;   // 0, 1 o 2 (para que el 3er corte suene distinto)
     public UnityEvent onBlockStart;   // sonido de bloqueo (SDD)
     public UnityEvent onBlockEnd;
+    public UnityEvent onDashStrike;   // sale el dash
 
     public bool IsBlocking { get; private set; }
+    public bool IsDashing => dashing;
+    protected override float ChargeMoveMultiplier => chargeMoveSpeed;
+    bool dashing;
+    float chargeT;                     // 0 = reposo, 1 = horizontal (carga)
+    Vector3 pivotRestPos;
     float blockT;                      // 0 = reposo, 1 = en guardia
     bool blockHeld;
 
@@ -64,7 +96,7 @@ public class SwordWeapon : WeaponBase
     {
         base.Init(aimTransform, mask);
         if (swingPivot == null && model != null) swingPivot = model.transform;
-        if (swingPivot != null) restRotation = swingPivot.localRotation;
+        if (swingPivot != null) { restRotation = swingPivot.localRotation; pivotRestPos = swingPivot.localPosition; }
     }
 
     public override void Unequip(bool silent = false)
@@ -72,9 +104,13 @@ public class SwordWeapon : WeaponBase
         base.Unequip(silent);
         attacking = queued = false;
         nextIndex = 0;
-        blockHeld = false; blockT = 0f;
+        blockHeld = false; blockT = 0f; chargeT = 0f;
+        if (dashing && player != null) player.CancelDash();
+        dashing = false;
+        if (swingPivot != null) swingPivot.localPosition = pivotRestPos;
         if (IsBlocking) { IsBlocking = false; if (!silent) onBlockEnd?.Invoke(); }
         if (swingPivot != null) swingPivot.localRotation = restRotation;
+        AnimReset();
     }
 
     // Click derecho (lo llama WeaponController antes que Tick)
@@ -88,6 +124,19 @@ public class SwordWeapon : WeaponBase
             if (comboTimer <= 0f) nextIndex = 0;   // se ha tardado demasiado: combo reiniciado
         }
 
+        if (dashing) return;                        // durante el dash manda la corrutina
+
+        // --- Carga del dash: no se puede bloqueando ---
+        if (TickCharge(attackPressed, attackHeld, attackReleased, !blockHeld, chargeTime) == ChargeResult.Released)
+        {
+            StopAllCoroutines();
+            attacking = queued = false;
+            StartCoroutine(DoDash());
+            return;
+        }
+        if (IsCharging) { queued = false; nextIndex = 0; comboTimer = 0f; }
+        AnimBool("Charging", IsCharging);
+
         // --- Bloqueo: solo cuando no se está cortando ---
         bool wantBlock = blockHeld && !attacking;
         if (wantBlock != IsBlocking)
@@ -99,10 +148,15 @@ public class SwordWeapon : WeaponBase
         if (!attacking && swingPivot != null)
         {
             blockT = Mathf.MoveTowards(blockT, IsBlocking ? 1f : 0f, blockSpeed * Time.deltaTime);
+            chargeT = Mathf.MoveTowards(chargeT, IsCharging ? 1f : 0f, chargePoseSpeed * Time.deltaTime);
             float k = blockT * blockT * (3f - 2f * blockT);   // suavizado
-            swingPivot.localRotation = restRotation * Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(blockEuler), k);
+            float kc = UseAnimator ? 0f : chargeT * chargeT * (3f - 2f * chargeT);   // con Animator, la pose la pone la animación
+            Quaternion pose = Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(blockEuler), k)
+                            * Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(chargeEuler), kc);
+            if (IsChargeReady) pose *= Quaternion.Euler(Random.insideUnitSphere * readyShake);
+            swingPivot.localRotation = restRotation * pose;
         }
-        if (IsBlocking) return;                     // en guardia no se ataca
+        if (IsBlocking || IsCharging) return;       // en guardia o cargando no se corta
 
         if (!attackPressed) return;
         if (attacking) queued = true;               // se encadena al acabar el corte actual
@@ -116,6 +170,8 @@ public class SwordWeapon : WeaponBase
         Slash s = combo[index];
         onAttack?.Invoke();
         onSlash?.Invoke(index);
+        AnimTrigger("Slash" + (index + 1));   // Slash1, Slash2, Slash3
+        bool anim = UseAnimator;
 
         float t = 0f;
         bool hitDone = false;
@@ -123,7 +179,7 @@ public class SwordWeapon : WeaponBase
         {
             t += Time.deltaTime;
             float k = Mathf.Clamp01(t / s.duration);
-            if (swingPivot != null)
+            if (swingPivot != null && !anim)
                 swingPivot.localRotation = restRotation * Quaternion.Slerp(Quaternion.Euler(s.startEuler), Quaternion.Euler(s.endEuler), EaseOut(k));
 
             if (!hitDone && t >= s.hitTime)
@@ -142,6 +198,59 @@ public class SwordWeapon : WeaponBase
 
         if (queued && !wasLast) StartCoroutine(DoSlash(nextIndex));
         queued = false;
+    }
+
+    IEnumerator DoDash()
+    {
+        dashing = true;
+        onChargedAttack?.Invoke();
+        onDashStrike?.Invoke();
+        AnimBool("Charging", false);
+        AnimTrigger("Dash");
+        bool anim = UseAnimator;
+
+        // Dirección horizontal de la mirada (si miras recto abajo/arriba, se usa el "arriba" de la cámara)
+        Vector3 dir = Vector3.ProjectOnPlane(aim.forward, Vector3.up);
+        if (dir.sqrMagnitude < 0.0001f) dir = Vector3.ProjectOnPlane(aim.up, Vector3.up);
+        dir.Normalize();
+        if (player != null) player.Dash(dir * dashSpeed, dashDuration);
+
+        var done = new HashSet<IHittable>();
+        Quaternion horizontal = restRotation * Quaternion.Euler(chargeEuler);
+        float t = 0f;
+        while (t < dashDuration)
+        {
+            t += Time.deltaTime;
+            if (swingPivot != null && !anim)
+            {
+                swingPivot.localRotation = horizontal;
+                swingPivot.localPosition = pivotRestPos + Vector3.forward * thrustDistance;
+            }
+            Vector3 center = aim.position + dir * dashHitboxDistance;
+            Collider[] cols = Physics.OverlapBox(center, dashHitboxSize * 0.5f, Quaternion.LookRotation(dir), hitMask, QueryTriggerInteraction.Ignore);
+            HitColliders(cols, AttackType.Charged, dashDamage, done);
+
+            // Si el dash se ha cortado (ha chocado con una pared), acabamos ya
+            if (player != null && !player.IsDashing && t > Time.deltaTime) break;
+            yield return null;
+        }
+
+        // Vuelta al reposo
+        float back = 0f;
+        while (back < 0.15f)
+        {
+            back += Time.deltaTime;
+            float k = back / 0.15f;
+            if (swingPivot != null && !anim)
+            {
+                swingPivot.localRotation = Quaternion.Slerp(horizontal, restRotation, k);
+                swingPivot.localPosition = Vector3.Lerp(pivotRestPos + Vector3.forward * thrustDistance, pivotRestPos, k);
+            }
+            yield return null;
+        }
+        if (swingPivot != null) { swingPivot.localRotation = restRotation; swingPivot.localPosition = pivotRestPos; }
+        chargeT = 0f;
+        dashing = false;
     }
 
     void DoHitbox(Slash s)
