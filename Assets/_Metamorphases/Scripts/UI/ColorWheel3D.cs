@@ -27,8 +27,11 @@ public class ColorWheel3D : MonoBehaviour
     [Range(0.1f, 0.9f)] public float openSize = 0.55f;
 
     [Header("Animación")]
-    [Tooltip("Distancia a la cámara (m). Más cerca = puede meterse menos en las paredes, pero ojo con el Near Clip (0,05)")]
-    public float distance = 0.3f;
+    [Tooltip("Distancia a la cámara de la rueda pequeña (m). Muy cerca para quedar por DELANTE de brazos y armas. " +
+             "Tiene que ser mayor que el Near Clip Plane de la cámara (ponlo a 0,03)")]
+    public float cornerDistance = 0.06f;
+    [Tooltip("Distancia a la cámara de la rueda grande (m)")]
+    public float openDistance = 0.3f;
     [Tooltip("Rapidez de la transición pequeña ↔ grande (tiempo real, no le afecta la cámara lenta)")]
     public float openSpeed = 14f;
     [Tooltip("Rapidez del giro al cambiar de color")]
@@ -181,6 +184,9 @@ public class ColorWheel3D : MonoBehaviour
         // Posición y tamaño: de la esquina al centro
         Vector2 vp = Vector2.Lerp(cornerViewport, openViewport, k);
         float size = Mathf.Lerp(cornerSize, openSize, k);
+        // Cerrada: muy cerca de la cámara (delante de los brazos). Abierta: a su distancia normal.
+        // El tamaño se calcula con la distancia, así que en pantalla se ve igual de grande.
+        float distance = Mathf.Max(Mathf.Lerp(cornerDistance, openDistance, k), cam.nearClipPlane + 0.01f);
         float worldHeight = 2f * distance * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
         float scale = (size * worldHeight * 0.5f) / modelRadius;
 

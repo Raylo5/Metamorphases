@@ -12,7 +12,7 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Base.004
+      name: Base.005
     second: {fileID: 2100000, guid: d18a07bdc0ab4ce48948a3d90c95869e, type: 2}
   - first:
       type: UnityEngine:Material
@@ -37,7 +37,7 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: Yellow.001
+      name: Yellow.002
     second: {fileID: 2100000, guid: 04c8331fdfa3f3e46b685ff7f9d6591b, type: 2}
   - first:
       type: UnityEngine:Material
@@ -47,7 +47,7 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
-      name: YellowSecondary.001
+      name: YellowSecondary.002
     second: {fileID: 2100000, guid: 25b77d3a795eba64793d1130b7c17fe9, type: 2}
   materials:
     materialImportMode: 2
