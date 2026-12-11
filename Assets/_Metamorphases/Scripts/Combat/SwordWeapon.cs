@@ -69,6 +69,14 @@ public class SwordWeapon : WeaponBase
     public float chargePoseSpeed = 5f;
     [Tooltip("Temblor de la espada cuando la carga está lista (grados)")]
     public float readyShake = 2.5f;
+    [Tooltip("Temblor mientras carga (grados): empieza en 0 y crece con la carga hasta este valor. " +
+             "Al llenarse salta a 'Ready Shake'")]
+    public float chargingShake = 1f;
+    [Tooltip("Segundos desde que empieza la carga hasta que empieza a temblar (lo que dura tu animación de colocarse)")]
+    public float chargingShakeDelay = 0.35f;
+    [Tooltip("Cuánto se echa la espada hacia atrás (hacia el jugador) mientras carga, en metros. " +
+             "Empieza tras 'Charging Shake Delay' y se para al estar cargada del todo")]
+    public float chargePullBack = 0.06f;
     [Tooltip("Cuánto avanza la espada durante la estocada (m)")]
     public float thrustDistance = 0.35f;
 
@@ -83,6 +91,8 @@ public class SwordWeapon : WeaponBase
     protected override float ChargeMoveMultiplier => chargeMoveSpeed;
     bool dashing;
     float chargeT;                     // 0 = reposo, 1 = horizontal (carga)
+    float chargeShakeTimer;            // tiempo cargando (para empezar a temblar tras colocarse)
+    float pullBack;                    // retroceso actual de la carga (m)
     Vector3 pivotRestPos;
     float blockT;                      // 0 = reposo, 1 = en guardia
     bool blockHeld;
@@ -104,7 +114,7 @@ public class SwordWeapon : WeaponBase
         base.Unequip(silent);
         attacking = queued = false;
         nextIndex = 0;
-        blockHeld = false; blockT = 0f; chargeT = 0f;
+        blockHeld = false; blockT = 0f; chargeT = 0f; pullBack = 0f; chargeShakeTimer = 0f;
         if (dashing && player != null) player.CancelDash();
         dashing = false;
         if (swingPivot != null) swingPivot.localPosition = pivotRestPos;
@@ -153,8 +163,27 @@ public class SwordWeapon : WeaponBase
             float kc = UseAnimator ? 0f : chargeT * chargeT * (3f - 2f * chargeT);   // con Animator, la pose la pone la animación
             Quaternion pose = Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(blockEuler), k)
                             * Quaternion.Slerp(Quaternion.identity, Quaternion.Euler(chargeEuler), kc);
-            if (IsChargeReady) pose *= Quaternion.Euler(Random.insideUnitSphere * readyShake);
+            // Temblor: crece poco a poco mientras carga (tras colocarse) y es máximo al estar lista
+            chargeShakeTimer = IsCharging ? chargeShakeTimer + Time.deltaTime : 0f;
+            float shake = 0f;
+            if (IsChargeReady) shake = readyShake;
+            else if (IsCharging && chargeShakeTimer > chargingShakeDelay)
+            {
+                float ramp = Mathf.Clamp01((chargeShakeTimer - chargingShakeDelay) / 0.2f);   // entra suave
+                shake = chargingShake * ramp * Mathf.Lerp(0.3f, 1f, ChargeProgress);
+            }
+            if (shake > 0f) pose *= Quaternion.Euler(Random.insideUnitSphere * shake);
             swingPivot.localRotation = restRotation * pose;
+
+            // Retroceso: se va echando hacia atrás mientras carga y se para al llenarse (se queda ahí).
+            // Al soltar o cancelar vuelve a su sitio.
+            if (IsCharging)
+            {
+                float span = Mathf.Max(chargeTime - holdThreshold - chargingShakeDelay, 0.05f);
+                pullBack = chargePullBack * Mathf.SmoothStep(0f, 1f, (chargeShakeTimer - chargingShakeDelay) / span);
+            }
+            else pullBack = Mathf.MoveTowards(pullBack, 0f, 1.5f * Time.deltaTime);
+            swingPivot.localPosition = pivotRestPos + Vector3.back * pullBack;
         }
         if (IsBlocking || IsCharging) return;       // en guardia o cargando no se corta
 
@@ -208,6 +237,8 @@ public class SwordWeapon : WeaponBase
         AnimBool("Charging", false);
         AnimTrigger("Dash");
         bool anim = UseAnimator;
+        pullBack = 0f;
+        if (swingPivot != null) swingPivot.localPosition = pivotRestPos;   // suelta el retroceso de golpe
 
         // Dirección horizontal de la mirada (si miras recto abajo/arriba, se usa el "arriba" de la cámara)
         Vector3 dir = Vector3.ProjectOnPlane(aim.forward, Vector3.up);
