@@ -2,7 +2,8 @@ using UnityEngine;
 
 // T009 / T053 · La rueda de colores con el modelo 3D de la muñequera (SM_HUD_Wheel).
 // Es solo la parte VISUAL: la lógica (mantener R, elegir con el ratón, cámara lenta) sigue en ColorWheelUI.
-//  - Cerrada: pequeña abajo a la izquierda. Solo se ve el segmento del color activo (arriba).
+//  - Cerrada: pequeña abajo a la izquierda. El color activo arriba, encendido; (12/12) los otros colores
+//    desbloqueados se ven APAGADOS en su sitio (donde saldrán al abrir la rueda con R).
 //    En cooldown, ese segmento se ve apagado y se va encendiendo; si pulsas R en cooldown, la rueda tiembla.
 //  - Abierta (R): crece hasta el centro de la pantalla y enseña los colores desbloqueados.
 //    El activo arriba; el que apuntas se agranda y los demás se oscurecen.
@@ -42,6 +43,10 @@ public class ColorWheel3D : MonoBehaviour
     [Header("Colores")]
     [Tooltip("Brillo de los segmentos no señalados con la rueda abierta")]
     [Range(0f, 1f)] public float dimFactor = 0.45f;
+    [Tooltip("Rueda pequeña: brillo de los colores que no son el activo (0 = negro, 1 = como el activo)")]
+    [Range(0f, 1f)] public float closedOthersFactor = 0.3f;
+    [Tooltip("Rueda pequeña: enseñar también (apagados) los colores aún no desbloqueados")]
+    public bool closedShowLocked = false;
     [Tooltip("Brillo del segmento activo al empezar el cooldown")]
     [Range(0f, 1f)] public float cooldownFactor = 0.3f;
     public float hoverScale = 1.25f;
@@ -217,13 +222,15 @@ public class ColorWheel3D : MonoBehaviour
         {
             if (s == null) continue;
             bool isActive = s.mode == mm.CurrentMode;
-            bool show = open ? mm.IsUnlocked(s.mode) : isActive;
+            bool show = open ? mm.IsUnlocked(s.mode)
+                             : isActive || (mm.CurrentMode != ColorMode.None && (closedShowLocked || mm.IsUnlocked(s.mode)));
             if (s.r.enabled != show) s.r.enabled = show;
             if (!show) continue;
 
             float bright = 1f;
             if (open && hovered != ColorMode.None && s.mode != hovered) bright = dimFactor;
-            if (!open && mm.IsOnCooldown) bright = Mathf.Lerp(cooldownFactor, 1f, mm.CooldownProgress);
+            if (!open && !isActive) bright = closedOthersFactor;
+            else if (!open && mm.IsOnCooldown) bright = Mathf.Lerp(cooldownFactor, 1f, mm.CooldownProgress);
 
             Color c = s.baseColor * bright;
             bool isHovered = open && s.mode == hovered;

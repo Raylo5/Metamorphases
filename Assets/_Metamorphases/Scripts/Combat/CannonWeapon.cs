@@ -202,15 +202,7 @@ public class CannonWeapon : WeaponBase
         }
 
         // --- Calor ---
-        if (Overheated)
-        {
-            Heat = Mathf.MoveTowards(Heat, 0f, overheatCoolRate * dt);
-            if (Heat <= 0f) { Overheated = false; onCooled?.Invoke(); }
-        }
-        else if (Time.time - lastShotTime > coolDelay)
-        {
-            Heat = Mathf.MoveTowards(Heat, 0f, coolRate * dt);
-        }
+        CoolDown(dt);
 
         // --- Disparo normal: uno por pulsación (con buffer) ---
         if (attackPressed)
@@ -236,6 +228,26 @@ public class CannonWeapon : WeaponBase
 
         UpdateHeatVisual();
         UpdateCoreVisual();
+    }
+
+    // (12/12) El cañón se enfría también guardado (en otro color): así no vuelves a sacarlo sobrecalentado.
+    void Update()
+    {
+        if (!IsEquipped && Time.timeScale > 0f) CoolDown(Time.deltaTime);
+    }
+
+    void CoolDown(float dt)
+    {
+        if (Heat <= 0f && !Overheated) return;
+        if (Overheated)
+        {
+            Heat = Mathf.MoveTowards(Heat, 0f, overheatCoolRate * dt);
+            if (Heat <= 0f) { Overheated = false; onCooled?.Invoke(); }
+        }
+        else if (Time.time - lastShotTime > coolDelay)
+        {
+            Heat = Mathf.MoveTowards(Heat, 0f, coolRate * dt);
+        }
     }
 
     void AddHeat(float amount)

@@ -6,6 +6,8 @@ using UnityEngine;
 //  - Balanceo al andar (más rápido cuanto más rápido vas) y respiración suave en reposo.
 //  - Al cambiar de color, el arma nueva "sube" desde abajo.
 //  - Al aterrizar, un pequeño golpe hacia abajo.
+//  - (12/12) Corriendo con los guantes (sprint), el balanceo se acelera y se hace un poco más amplio,
+//    y los brazos se inclinan un pelín hacia delante, para que se note que corres.
 // Solo mueve el WeaponHolder: no toca las posiciones que usan las armas (retroceso, puñetazos, cortes).
 public class ViewmodelSway : MonoBehaviour
 {
@@ -32,6 +34,18 @@ public class ViewmodelSway : MonoBehaviour
     [Tooltip("Movimiento vertical (m)")]
     public float bobUp = 0.01f;
 
+    [Header("Corriendo (sprint de los guantes)")]
+    [Tooltip("Multiplica la rapidez del balanceo mientras corres")]
+    public float sprintBobSpeed = 1.6f;
+    [Tooltip("Multiplica la amplitud del balanceo mientras corres")]
+    public float sprintBobAmount = 1.4f;
+    [Tooltip("Inclinación hacia delante de los brazos al correr (grados). 0 = nada")]
+    public float sprintTilt = 4f;
+    [Tooltip("Cuánto bajan los brazos al correr (m). 0 = nada")]
+    public float sprintDrop = 0.015f;
+    [Tooltip("Rapidez con la que entra y sale el modo correr")]
+    public float sprintBlendSpeed = 8f;
+
     [Header("Respiración (quieto)")]
     public float breathAmount = 0.004f;
     public float breathSpeed = 1.2f;
@@ -52,13 +66,15 @@ public class ViewmodelSway : MonoBehaviour
     Quaternion baseRot;
     Quaternion lastCamRot;
     Vector3 swayEuler;
-    float bobPhase, bobWeight, equipT = 1f, land;
+    float bobPhase, bobWeight, equipT = 1f, land, sprintBlend;
+    GlovesWeapon gloves;
 
     void Start()
     {
         basePos = transform.localPosition;
         baseRot = transform.localRotation;
         if (player == null) player = FindAnyObjectByType<PlayerMovement>();
+        gloves = FindAnyObjectByType<GlovesWeapon>(FindObjectsInactive.Include);
         if (transform.parent != null) lastCamRot = transform.parent.rotation;
 
         if (player != null) player.onLanded.AddListener(OnLanded);
@@ -111,8 +127,16 @@ public class ViewmodelSway : MonoBehaviour
         if (player != null) { speed = player.HorizontalVelocity.magnitude; grounded = player.IsGrounded; }
         float wanted = grounded ? Mathf.Clamp01(speed / Mathf.Max(bobReferenceSpeed, 0.01f)) : 0f;
         bobWeight = Mathf.Lerp(bobWeight, wanted, 1f - Mathf.Exp(-8f * dt));
-        bobPhase += dt * bobFrequency * Mathf.PI * 2f * Mathf.Max(wanted, 0.2f);
-        Vector3 bob = new Vector3(Mathf.Sin(bobPhase) * bobSide, -Mathf.Abs(Mathf.Cos(bobPhase)) * bobUp, 0f) * bobWeight;
+        // Corriendo con los guantes: balanceo más rápido y más amplio
+        bool sprinting = gloves != null && gloves.IsEquipped && gloves.IsSprinting && grounded;
+        sprintBlend = Mathf.MoveTowards(sprintBlend, sprinting ? 1f : 0f, sprintBlendSpeed * dt);
+        float bobSpeedMul = Mathf.Lerp(1f, sprintBobSpeed, sprintBlend);
+        float bobAmountMul = Mathf.Lerp(1f, sprintBobAmount, sprintBlend);
+
+        bobPhase += dt * bobFrequency * bobSpeedMul * Mathf.PI * 2f * Mathf.Max(wanted, 0.2f);
+        Vector3 bob = new Vector3(Mathf.Sin(bobPhase) * bobSide, -Mathf.Abs(Mathf.Cos(bobPhase)) * bobUp, 0f) * bobWeight * bobAmountMul;
+        Vector3 sprintPos = new Vector3(0f, -sprintDrop * sprintBlend, 0f);
+        Quaternion sprintRot = Quaternion.Euler(sprintTilt * sprintBlend, 0f, 0f);
 
         // --- Respiración ---
         Vector3 breath = new Vector3(0f, Mathf.Sin(Time.time * breathSpeed) * breathAmount, 0f) * (1f - bobWeight);
@@ -128,7 +152,7 @@ public class ViewmodelSway : MonoBehaviour
         land = Mathf.Lerp(land, 0f, 1f - Mathf.Exp(-landRecover * dt));
         Vector3 landPos = new Vector3(0f, -landDip * land, 0f);
 
-        transform.localPosition = basePos + bob + breath + equipPos + landPos;
-        transform.localRotation = baseRot * equipRot * Quaternion.Euler(swayEuler);
+        transform.localPosition = basePos + bob + breath + equipPos + landPos + sprintPos;
+        transform.localRotation = baseRot * equipRot * sprintRot * Quaternion.Euler(swayEuler);
     }
 }
