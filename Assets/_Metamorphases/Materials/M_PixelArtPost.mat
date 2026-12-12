@@ -103,24 +103,27 @@ Material:
     - _BumpScale: 1
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
+    - _ColoredDither: 0.3
+    - _ColoredPalette: 0.5
     - _Cull: 2
     - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
     - _DitherScale: 2
-    - _DitherStrength: 0.65
+    - _DitherStrength: 0.4
     - _DstBlend: 0
     - _DstBlendAlpha: 0
     - _EnvironmentReflections: 1
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
-    - _InkModeDarkness: 0.3
-    - _InkModeTint: 0.5
-    - _Levels: 10
+    - _InkModeDarkness: 0.511
+    - _InkModeTint: 0
+    - _Levels: 14
     - _Metallic: 0
+    - _NormalizeTint: 1
     - _OcclusionStrength: 1
-    - _PaletteAmount: 0.05
+    - _PaletteAmount: 0.1
     - _Parallax: 0.005
     - _QueueOffset: 0
     - _ReceiveShadows: 1

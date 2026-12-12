@@ -838,6 +838,7 @@ GameObject:
   - component: {fileID: 5979043288732638538}
   - component: {fileID: 3652065224804617139}
   - component: {fileID: 8189909774801930073}
+  - component: {fileID: 6704955394715346688}
   m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
@@ -1013,6 +1014,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f2b285515924afd469644170785818ca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerPositionBroadcaster
+--- !u!114 &6704955394715346688
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3308979014113264352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3fbad098f5030344eae06ba64370ebae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WristbandSegments
+  searchRoot: {fileID: 0}
+  popTime: 0.35
+  popScale: 1.6
 --- !u!1 &3392126887241251215
 GameObject:
   m_ObjectHideFlags: 0
@@ -1505,7 +1521,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4952086302151195928}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.26881596, y: 0.23042789, z: 0.066400684, w: 0.9328623}
+  m_LocalRotation: {x: 0.07658068, y: 0.8094211, z: -0.108359374, w: 0.57204115}
   m_LocalPosition: {x: 0, y: 1.3699999, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0

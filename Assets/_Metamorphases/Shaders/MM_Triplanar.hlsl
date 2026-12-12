@@ -8,7 +8,11 @@
 #ifndef MM_TRIPLANAR_INCLUDED
 #define MM_TRIPLANAR_INCLUDED
 
-float4x4 _MM_LevelMatrix;   // global, la pone LevelSpace.cs (mundo -> espacio del nivel)
+// global, la pone LevelSpace.cs (mundo -> espacio del nivel). Compartida con MM_Materialize.hlsl
+#ifndef MM_LEVELMATRIX_DECLARED
+#define MM_LEVELMATRIX_DECLARED
+float4x4 _MM_LevelMatrix;
+#endif
 
 void MM_Triplanar3_float(UnityTexture2D WallTex, UnityTexture2D FloorTex, UnityTexture2D CeilTex,
                          UnitySamplerState SS, float3 WorldPos, float3 WorldNormal, float TileSize,

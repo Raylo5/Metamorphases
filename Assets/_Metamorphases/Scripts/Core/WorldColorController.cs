@@ -1,14 +1,25 @@
 using UnityEngine;
+using UnityEngine.Events;
 
 // T010 (parte de código) · Tiñe TODO el escenario.
 // Escucha a ModeManager y manda dos valores GLOBALES a todos los shaders:
 //   _MM_ModeColor  -> el color del modo (azul / rojo / amarillo)
 //   _MM_ColorAmount -> 0 = blanco y negro, 1 = teñido del todo
+// v2 (12/12): la PRIMERA vez que se consigue un color, la transición es lenta (First Reveal Seconds)
+// y lanza On First Reveal (para la onda expansiva, T041). Los cambios con la rueda siguen igual.
 // El Shader Graph del entorno (SG_MonoWorld) lee esos dos valores.
 public class WorldColorController : MonoBehaviour
 {
     [Tooltip("Rapidez de la transición de color (más alto = más rápido)")]
     public float transitionSpeed = 6f;
+
+    [Header("Primera vez que se consigue un color")]
+    [Tooltip("La primera vez que se activa cada color, el mundo se tiñe despacio")]
+    public bool slowFirstReveal = true;
+    [Tooltip("Segundos de esa primera transición")]
+    public float firstRevealSeconds = 3f;
+    [Tooltip("Se lanza al empezar esa primera transición (onda expansiva, sonido, mensaje...)")]
+    public UnityEvent<ColorMode> onFirstReveal;
 
     [Header("Niebla")]
     [Tooltip("Tiñe también la niebla (debe coincidir con el horizonte del skybox)")]
@@ -23,6 +34,10 @@ public class WorldColorController : MonoBehaviour
 
     Color currentColor = Color.white, targetColor = Color.white;
     float currentAmount, targetAmount;
+    ColorMode pendingFirst = ColorMode.None;   // color recién desbloqueado (aún no visto)
+    float revealT = -1f;                       // >= 0 = haciendo la primera transición
+    Color revealFromColor;
+    float revealFromAmount;
 
     void Start()
     {
@@ -32,6 +47,7 @@ public class WorldColorController : MonoBehaviour
         if (mm == null) { Debug.LogWarning("WorldColorController: no hay ModeManager en la escena."); return; }
 
         mm.onModeChanged.AddListener(OnModeChanged);
+        mm.onModeUnlocked.AddListener(OnModeUnlocked);
         SetTarget(mm.CurrentMode);
         currentColor = targetColor;   // al empezar, sin transición
         currentAmount = targetAmount;
@@ -41,8 +57,14 @@ public class WorldColorController : MonoBehaviour
     void OnDestroy()
     {
         if (ModeManager.Instance != null)
+        {
             ModeManager.Instance.onModeChanged.RemoveListener(OnModeChanged);
+            ModeManager.Instance.onModeUnlocked.RemoveListener(OnModeUnlocked);
+        }
     }
+
+    // Unlock llega justo antes que el cambio de modo: así sabemos que es la primera vez
+    void OnModeUnlocked(ColorMode mode) => pendingFirst = mode;
 
     void OnModeChanged(ColorMode mode) => SetTarget(mode);
 
@@ -59,14 +81,37 @@ public class WorldColorController : MonoBehaviour
             targetColor = data != null ? data.worldColor : Color.white;
             targetAmount = 1f;
         }
+
+        // ¿Primera vez de este color? -> transición lenta y con evento
+        if (slowFirstReveal && mode != ColorMode.None && mode == pendingFirst)
+        {
+            revealT = 0f;
+            revealFromColor = currentAmount < 0.01f ? targetColor : currentColor;
+            revealFromAmount = currentAmount;
+            onFirstReveal?.Invoke(mode);
+        }
+        else revealT = -1f;
+        pendingFirst = ColorMode.None;
     }
 
     void Update()
     {
-        // Acercamiento suave (como un "Lerp" con amortiguación)
-        float t = 1f - Mathf.Exp(-transitionSpeed * Time.deltaTime);
-        currentColor = Color.Lerp(currentColor, targetColor, t);
-        currentAmount = Mathf.Lerp(currentAmount, targetAmount, t);
+        if (revealT >= 0f)
+        {
+            // Primera vez: Timeline de First Reveal Seconds con curva suave
+            revealT += Time.deltaTime;
+            float k = Mathf.SmoothStep(0f, 1f, revealT / Mathf.Max(firstRevealSeconds, 0.01f));
+            currentColor = Color.Lerp(revealFromColor, targetColor, k);
+            currentAmount = Mathf.Lerp(revealFromAmount, targetAmount, k);
+            if (k >= 1f) revealT = -1f;
+        }
+        else
+        {
+            // Acercamiento suave (como un "Lerp" con amortiguación)
+            float t = 1f - Mathf.Exp(-transitionSpeed * Time.deltaTime);
+            currentColor = Color.Lerp(currentColor, targetColor, t);
+            currentAmount = Mathf.Lerp(currentAmount, targetAmount, t);
+        }
         Push();
     }
 

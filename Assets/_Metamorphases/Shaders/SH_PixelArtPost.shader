@@ -27,6 +27,11 @@ Shader "Metamorphases/PixelArtPost"
         _DitherStrength ("Fuerza del tramado (0 = bandas, 1 = Obra Dinn)", Range(0, 1)) = 0.5
         [IntRange] _DitherScale ("Tamaño del punto del tramado (px)", Range(1, 4)) = 1
 
+        [Header(Con color (12 12))]
+        _NormalizeTint ("Tonos iguales en todos los colores (0-1)", Range(0, 1)) = 1
+        _ColoredDither ("Tramado cuando hay color (x fuerza)", Range(0, 1)) = 0.4
+        _ColoredPalette ("Paleta cuando hay color (x fuerza)", Range(0, 1)) = 0.5
+
         [Header(Paleta tinta y papel)]
         _PaletteAmount ("Fuerza de la paleta (0 = colores del mundo)", Range(0, 1)) = 0.2
         _InkColor ("Tinta (oscuros)", Color) = (0.08, 0.08, 0.1, 1)
@@ -52,6 +57,7 @@ Shader "Metamorphases/PixelArtPost"
 
             float _Levels, _DitherStrength, _DitherScale;
             float _PaletteAmount, _InkModeTint, _InkModeDarkness;
+            float _ColoredDither, _ColoredPalette, _NormalizeTint;
             half4 _InkColor, _PaperColor;
             // Globales del modo (los envía WorldColorController)
             half4 _MM_ModeColor;
@@ -88,13 +94,22 @@ Shader "Metamorphases/PixelArtPost"
 
                 // 1) Claridad del píxel
                 float lumLin = max(dot(col, float3(0.2126, 0.7152, 0.0722)), 1e-5);
-                float lum = ToGamma(lumLin);
+                float colorK = saturate(_MM_ColorAmount);
 
-                // 2 + 3) Posterizado con tramado
+                // (12/12) El mundo es gris × color del modo. Un color oscuro (azul, rojo) aplasta
+                // todas las claridades en pocos tonos y salen manchas de tramado; el amarillo no.
+                // Solución: posterizar la claridad "sin el tinte" (como en blanco y negro) y
+                // volver a ponerle el tinte después. Así los 3 colores tienen los mismos tonos.
+                float3 tint = lerp(float3(1, 1, 1), _MM_ModeColor.rgb, colorK * _NormalizeTint);
+                float tintLum = max(dot(tint, float3(0.2126, 0.7152, 0.0722)), 1e-3);
+                float lum = ToGamma(lumLin / tintLum);
+
+                // 2 + 3) Posterizado con tramado (con color, menos tramado)
                 float steps = max(_Levels - 1.0, 1.0);
-                float d = (Bayer(i.positionCS.xy) - 0.5) * _DitherStrength;
-                float q = saturate(floor(lum * steps + 0.5 + d) / steps);
-                float qLin = ToLinear(q);
+                float d = (Bayer(i.positionCS.xy) - 0.5) * _DitherStrength * lerp(1.0, _ColoredDither, colorK);
+                float q = max(floor(lum * steps + 0.5 + d) / steps, 0.0);
+                float qLin = ToLinear(q) * tintLum;
+                q = saturate(q);
 
                 // 4) Mismo color, claridad nueva. En negros casi puros no hay color que conservar:
                 //    se usa gris para que el tramado también se vea en el vacío oscuro.
@@ -106,7 +121,7 @@ Shader "Metamorphases/PixelArtPost"
                 float3 ink = lerp(_InkColor.rgb, _MM_ModeColor.rgb * _InkModeDarkness, tintK);
                 float3 pal = ToLinear3(lerp(ToGamma3(ink), ToGamma3(_PaperColor.rgb), q));
 
-                float3 outCol = lerp(world, pal, _PaletteAmount);
+                float3 outCol = lerp(world, pal, _PaletteAmount * lerp(1.0, _ColoredPalette, colorK));
                 return half4(outCol, 1);
             }
             ENDHLSL
