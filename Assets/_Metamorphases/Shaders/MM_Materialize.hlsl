@@ -9,8 +9,9 @@
 // El "frente" es una esfera: centro = Origin, radio = Radius. Lo anima Materializer.cs
 // (o MaterializeGroup.cs para una ola que cruza varios objetos a la vez).
 // Radius >= 9999 = visible del todo (es el valor por defecto del material: no cambia nada).
-// Origin.w (12/12): 0 = celdas en el espacio del nivel (mundo) · > 0 = celdas pegadas a la CÁMARA
-// y de tamaño × w (para los brazos y las armas del viewmodel, que se mueven con la cámara).
+// Origin.w (12/12): 0 = celdas en el espacio del nivel, tamaño normal
+//                   < 0 = espacio del nivel, celdas de tamaño × |w| (objetos pequeños: la espada del pedestal)
+//                   > 0 = celdas pegadas a la CÁMARA y de tamaño × w (brazos y armas del viewmodel)
 //
 // Lo usan: SG_MonoWorld (nodo Custom Function "MM_Materialize") y SH_ElementMaterialize.
 // El estilo (tamaño de celda, ancho del frente...) lo manda MaterializeStyle.cs como globales;
@@ -55,13 +56,14 @@ void MM_MaterializeCore(float3 worldPos, float3 worldNormal, float4 origin, floa
     float lineW      = hasLook ? _MM_MatLook.y : 0.07;
     float freshW     = hasLook ? _MM_MatLook.z : 1.0;
 
+    float s = origin.w != 0 ? abs(origin.w) : 1.0;
+    cell *= s; band *= s; jitter *= s; freshW *= s;
+
     float4x4 M;
     if (origin.w > 0)
     {
         // Viewmodel: espacio de la cámara (las celdas no "resbalan" al andar) y celdas pequeñas
         M = UNITY_MATRIX_V;
-        float s = origin.w;
-        cell *= s; band *= s; jitter *= s; freshW *= s;
     }
     else
     {

@@ -30,6 +30,10 @@ public class Materializer : MonoBehaviour
     [Tooltip("Segundos que tarda en aparecer / desaparecer del todo")]
     public float duration = 1.2f;
 
+    [Header("Tamaño de las celdas")]
+    [Tooltip("1 = celdas normales (0,5 m). Para objetos pequeños en la escena (el arma del pedestal) prueba 0,1-0,2")]
+    public float cellScale = 1f;
+
     [Header("Viewmodel (brazos y armas)")]
     [Tooltip("Márcalo en los modelos que van pegados a la cámara: celdas pequeñas y pegadas a la cámara")]
     public bool viewmodel = false;
@@ -211,7 +215,7 @@ public class Materializer : MonoBehaviour
             else
             {
                 r.GetPropertyBlock(block);
-                block.SetVector(OriginID, new Vector4(o.x, o.y, o.z, viewmodel ? Scale : 0f));
+                block.SetVector(OriginID, new Vector4(o.x, o.y, o.z, ShaderW));
                 block.SetFloat(RadiusID, newState == State.Hidden ? 0f : radius);
                 r.SetPropertyBlock(block);
             }
@@ -248,7 +252,9 @@ public class Materializer : MonoBehaviour
         }
     }
 
-    float Scale => viewmodel ? Mathf.Max(viewmodelCellScale, 0.001f) : 1f;
+    float Scale => viewmodel ? Mathf.Max(viewmodelCellScale, 0.001f) : Mathf.Max(cellScale, 0.001f);
+    // Origin.w para el shader: > 0 = cámara (viewmodel) · < 0 = mundo con celdas escaladas · 0 = normal
+    float ShaderW => viewmodel ? Scale : (Mathf.Approximately(cellScale, 1f) ? 0f : -Scale);
     float Extra => MaterializeStyle.Extra * Scale;
 
     // Distancia del origen al punto más cercano y al más lejano del objeto

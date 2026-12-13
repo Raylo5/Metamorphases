@@ -186,6 +186,7 @@ GameObject:
   m_Component:
   - component: {fileID: 116612577661441120}
   - component: {fileID: 2978415329005040320}
+  - component: {fileID: 7886480260589342252}
   m_Layer: 0
   m_Name: Gloves_Model
   m_TagString: Untagged
@@ -232,6 +233,42 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &7886480260589342252
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 780699611729366746}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99c9d701c5c63e9448e2542a9a21cf3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Materializer
+  startState: 0
+  origin: 0
+  originPoint: {fileID: 0}
+  duration: 0.6
+  cellScale: 0.35
+  viewmodel: 1
+  viewmodelCellScale: 0.06
+  controlColliders: 1
+  collidersOnAt: 0.35
+  collidersOffInstantly: 1
+  autoRestoreAfter: 0
+  resetOnRespawn: 0
+  onAppearStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAppeared:
+    m_PersistentCalls:
+      m_Calls: []
+  onDisappearStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onDisappeared:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &815629293376611806
 GameObject:
   m_ObjectHideFlags: 0
@@ -1002,6 +1039,7 @@ MonoBehaviour:
     m_Bits: 4294967295
   unarmedModel: {fileID: 4276582384560690300}
   showArmsBeforeWristband: 0
+  firstEquipHold: 1.2
 --- !u!114 &8189909774801930073
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1377,6 +1415,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3094375294330153505}
+  - component: {fileID: 1367015112321427438}
   m_Layer: 0
   m_Name: UnarmedModel
   m_TagString: Untagged
@@ -1400,6 +1439,42 @@ Transform:
   - {fileID: 479495937836687722}
   m_Father: {fileID: 1791573961830354071}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1367015112321427438
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4276582384560690300}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99c9d701c5c63e9448e2542a9a21cf3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Materializer
+  startState: 0
+  origin: 0
+  originPoint: {fileID: 0}
+  duration: 0.6
+  cellScale: 0.35
+  viewmodel: 1
+  viewmodelCellScale: 0.06
+  controlColliders: 1
+  collidersOnAt: 0.35
+  collidersOffInstantly: 1
+  autoRestoreAfter: 0
+  resetOnRespawn: 0
+  onAppearStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAppeared:
+    m_PersistentCalls:
+      m_Calls: []
+  onDisappearStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onDisappeared:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &4500743812469448907
 GameObject:
   m_ObjectHideFlags: 0
@@ -4041,6 +4116,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8288065643084783632}
   - component: {fileID: 6868713094829654200}
+  - component: {fileID: 2715812815558132644}
   m_Layer: 0
   m_Name: SwingPivot
   m_TagString: Untagged
@@ -4086,6 +4162,42 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &2715812815558132644
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9086994272348123191}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99c9d701c5c63e9448e2542a9a21cf3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Materializer
+  startState: 0
+  origin: 0
+  originPoint: {fileID: 0}
+  duration: 0.6
+  cellScale: 0.35
+  viewmodel: 1
+  viewmodelCellScale: 0.06
+  controlColliders: 1
+  collidersOnAt: 0.35
+  collidersOffInstantly: 1
+  autoRestoreAfter: 0
+  resetOnRespawn: 0
+  onAppearStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAppeared:
+    m_PersistentCalls:
+      m_Calls: []
+  onDisappearStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onDisappeared:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1 &9160792611430443061
 GameObject:
   m_ObjectHideFlags: 0
@@ -4459,7 +4571,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7f132c63826246c45b8d5d8e009351d1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4207566678670444916}
   m_SourcePrefab: {fileID: 100100000, guid: 7f132c63826246c45b8d5d8e009351d1, type: 3}
 --- !u!4 &4438287037077837988 stripped
 Transform:
@@ -4471,3 +4586,44 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 7f132c63826246c45b8d5d8e009351d1, type: 3}
   m_PrefabInstance: {fileID: 6013968485352092019}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &6896279491182791714 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 7f132c63826246c45b8d5d8e009351d1, type: 3}
+  m_PrefabInstance: {fileID: 6013968485352092019}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4207566678670444916
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6896279491182791714}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99c9d701c5c63e9448e2542a9a21cf3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Materializer
+  startState: 0
+  origin: 0
+  originPoint: {fileID: 0}
+  duration: 0.6
+  cellScale: 0.35
+  viewmodel: 1
+  viewmodelCellScale: 0.06
+  controlColliders: 1
+  collidersOnAt: 0.35
+  collidersOffInstantly: 1
+  autoRestoreAfter: 0
+  resetOnRespawn: 0
+  onAppearStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onAppeared:
+    m_PersistentCalls:
+      m_Calls: []
+  onDisappearStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onDisappeared:
+    m_PersistentCalls:
+      m_Calls: []
