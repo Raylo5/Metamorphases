@@ -4,7 +4,9 @@ using UnityEngine.InputSystem;
 // SOLO PARA PRUEBAS · Modo dios para recorrer el nivel rápido.
 //   F1 = volar / atravesar paredes (WASD + ratón · Espacio sube · Ctrl baja · Shift rápido)
 //   F2 = muñequera + los 3 colores (y cambia al azul)
+//   F3 = saltarse la intro (mensajes del inicio) y colocar el edificio
 //   F5 / F6 = ir al punto de salto anterior / siguiente (lista "Warp Points")
+// (13/12) Con "Skip Intro On Start" ✅ la intro se salta sola al darle a Play.
 // Va en _GameManagers. Solo funciona en el Editor y en builds "Development Build"
 // (en la build final no hace nada, salvo que marques "Enabled In Build").
 public class DebugGodMode : MonoBehaviour
@@ -14,6 +16,12 @@ public class DebugGodMode : MonoBehaviour
     public float flySpeed = 10f;
     public float fastMultiplier = 3f;
     public bool enabledInBuild = false;
+
+    [Header("Intro")]
+    [Tooltip("Al darle a Play, se salta los mensajes del inicio y el edificio aparece ya")]
+    public bool skipIntroOnStart = true;
+    [Tooltip("Tras saltarse la intro, te lleva al primer Warp Point (y deja atrás el suelo blanco)")]
+    public bool warpToFirstOnSkip = true;
 
     PlayerMovement player;
     Rigidbody rb;
@@ -31,6 +39,23 @@ public class DebugGodMode : MonoBehaviour
     {
         player = FindAnyObjectByType<PlayerMovement>();
         if (player != null) rb = player.GetComponent<Rigidbody>();
+        if (Allowed && skipIntroOnStart) StartCoroutine(SkipIntroNextFrame());
+    }
+
+    // Espera un frame para que TutorialIntro haya arrancado su secuencia antes de cortarla
+    System.Collections.IEnumerator SkipIntroNextFrame()
+    {
+        yield return null;
+        SkipIntro();
+    }
+
+    void SkipIntro()
+    {
+        TutorialIntro intro = FindAnyObjectByType<TutorialIntro>();
+        bool warp = warpToFirstOnSkip && warpPoints != null && warpPoints.Length > 0 && warpPoints[0] != null;
+        if (intro != null) intro.SkipIntro(enterToo: warp);
+        if (warp) { warpIndex = -1; Warp(+1); }
+        Debug.Log("[GodMode] Intro saltada" + (warp ? " → " + warpPoints[0].name : ""));
     }
 
     void Update()
@@ -40,6 +65,7 @@ public class DebugGodMode : MonoBehaviour
 
         if (kb.f1Key.wasPressedThisFrame) SetFlying(!flying);
         if (kb.f2Key.wasPressedThisFrame) UnlockAll();
+        if (kb.f3Key.wasPressedThisFrame) SkipIntro();
         if (kb.f5Key.wasPressedThisFrame) Warp(-1);
         if (kb.f6Key.wasPressedThisFrame) Warp(+1);
     }
@@ -98,7 +124,7 @@ public class DebugGodMode : MonoBehaviour
     void OnGUI()
     {
         if (!Allowed) return;
-        string s = "F1 volar" + (flying ? " [ON]" : "") + " · F2 colores · F5/F6 saltar";
+        string s = "F1 volar" + (flying ? " [ON]" : "") + " · F2 colores · F3 saltar intro · F5/F6 warps";
         GUI.Label(new Rect(10, 10, 600, 22), s);
     }
 }

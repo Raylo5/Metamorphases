@@ -25,6 +25,8 @@ public class StaminaBarUI : MonoBehaviour
     public float fadeSpeed = 4f;
     [Tooltip("La pone la primera del Canvas para que la pausa, la rueda y los fundidos se dibujen encima")]
     public bool drawBehindMenus = true;
+    [Tooltip("(14/12) Anillo: el relleno sigue el círculo desde arriba y se vacía en sentido antihorario")]
+    public bool radialFill = true;
 
     void Start()
     {
@@ -36,6 +38,13 @@ public class StaminaBarUI : MonoBehaviour
         group.blocksRaycasts = false;
         foreach (Graphic g in GetComponentsInChildren<Graphic>(true)) g.raycastTarget = false;
         if (drawBehindMenus) transform.SetAsFirstSibling();
+        if (radialFill && fill != null)
+        {
+            fill.type = Image.Type.Filled;
+            fill.fillMethod = Image.FillMethod.Radial360;
+            fill.fillOrigin = (int)Image.Origin360.Top;
+            fill.fillClockwise = true;   // lleno desde arriba en sentido horario -> al gastarse retrocede (antihorario)
+        }
     }
 
     void Update()

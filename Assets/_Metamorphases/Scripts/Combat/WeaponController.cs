@@ -30,6 +30,8 @@ public class WeaponController : MonoBehaviour
     public static WeaponController Instance { get; private set; }
     public WeaponBase Current { get; private set; }
     public bool IsTransitioning { get; private set; }
+    /// Durante la presentación de un arma nueva, el brazo NO hace la animación de "sacar arma" (ViewmodelSway).
+    public bool SuppressEquipAnimation => firstEquipPending || IsTransitioning;
     bool firstEquipPending;
 
     ColorWheelUI wheel;

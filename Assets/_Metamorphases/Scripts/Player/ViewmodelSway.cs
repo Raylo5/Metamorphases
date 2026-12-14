@@ -4,7 +4,7 @@ using UnityEngine;
 // Le da vida al arma sin animaciones:
 //  - Inercia al girar la cámara (el arma se queda un poco atrás y se inclina).
 //  - Balanceo al andar (más rápido cuanto más rápido vas) y respiración suave en reposo.
-//  - Al cambiar de color, el arma nueva "sube" desde abajo.
+//  - Al cambiar de color, el arma nueva "sube" desde abajo (salvo en la presentación de un arma nueva).
 //  - Al aterrizar, un pequeño golpe hacia abajo.
 //  - (12/12) Corriendo con los guantes (sprint), el balanceo se acelera y se hace un poco más amplio,
 //    y los brazos se inclinan un pelín hacia delante, para que se note que corres.
@@ -95,7 +95,13 @@ public class ViewmodelSway : MonoBehaviour
         }
     }
 
-    void OnModeChanged(ColorMode mode) => PlayEquip();
+    void OnModeChanged(ColorMode mode)
+    {
+        // (13/12) Primera vez con un arma: el brazo actual se queda quieto y luego se desrenderiza
+        // (WeaponController); no tiene que volver a "subir" desde abajo.
+        if (WeaponController.Instance != null && WeaponController.Instance.SuppressEquipAnimation) return;
+        PlayEquip();
+    }
     void PlayEquip() => equipT = 0f;
     void OnLanded() => land = 1f;
 

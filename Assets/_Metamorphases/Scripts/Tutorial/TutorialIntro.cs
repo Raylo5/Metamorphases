@@ -77,6 +77,7 @@ public class TutorialIntro : MonoBehaviour
     Vector3 lastPlayerPos;
     Vector3 walkDir = Vector3.forward;   // dirección en la que camina (suavizada)
     bool placed, entered;
+    Coroutine sequence;
 
     void Start()
     {
@@ -94,7 +95,7 @@ public class TutorialIntro : MonoBehaviour
         if (relocateBuilding && hideUntilPlaced && buildingRoot != null)
             buildingRoot.gameObject.SetActive(false);
 
-        StartCoroutine(Sequence());
+        sequence = StartCoroutine(Sequence());
     }
 
     void Update()
@@ -144,6 +145,16 @@ public class TutorialIntro : MonoBehaviour
             yield return null;
         }
         PlaceBuilding();
+    }
+
+    /// (13/12) Para pruebas (DebugGodMode): se salta los mensajes y coloca el edificio ya.
+    /// enterToo = además, como si ya hubiera subido los escalones (suelo blanco fuera, vacío oscuro).
+    public void SkipIntro(bool enterToo)
+    {
+        if (sequence != null) StopCoroutine(sequence);
+        sequence = null;
+        if (!placed) PlaceBuilding();
+        if (enterToo) EnterBuilding();
     }
 
     /// Coloca la puerta del edificio a placeDistance metros delante del jugador, mirándole.

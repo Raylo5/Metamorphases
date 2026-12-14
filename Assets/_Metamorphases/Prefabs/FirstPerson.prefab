@@ -2981,7 +2981,7 @@ MonoBehaviour:
   chargeMoveSpeed: 0.35
   launchSpeed: 12
   launchForward: 2
-  shoryukenDamage: 3
+  shoryukenDamage: 2
   shoryukenHitTime: 0.35
   shoryukenReach: 0.8
   shoryukenHeight: 0.5

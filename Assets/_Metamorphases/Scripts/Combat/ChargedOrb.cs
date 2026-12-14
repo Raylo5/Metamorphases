@@ -5,7 +5,8 @@ using UnityEngine;
 // Lo crea CannonWeapon al soltar la carga. Avanza recto a velocidad fija (no cae) y en cada frame mira con un
 // SphereCast lo que hay en el tramo que recorre:
 //  - Dianas / enemigos (algo golpeable que NO es un elemento de color): los golpea (una vez) y sigue.
-//  - Pared o elemento de color (muro, interruptor rojo...): lo golpea si se puede y explota.
+//  - Elementos de color ROJOS (dianas, interruptor...): los golpea y sigue (14/12).
+//  - Pared o elemento de otro color: lo golpea si se puede y explota.
 // Si recorre "Max Distance" sin chocar, desaparece.
 public class ChargedOrb : MonoBehaviour
 {
@@ -53,7 +54,9 @@ public class ChargedOrb : MonoBehaviour
                 target.OnHit(new HitInfo(mode, AttackType.Charged, damage, point, dir));
                 onHitSomething?.Invoke();
             }
-            if (target == null || target is ColorElement) { Impact(point); return; }
+            // (14/12) Los elementos de color de su mismo color (rojo) no lo paran: los atraviesa
+            bool stops = target == null || (target is ColorElement ce && !ce.LetsOrbPass(mode));
+            if (stops) { Impact(point); return; }
         }
 
         transform.position = from + dir * step;
