@@ -409,7 +409,7 @@ public class PlayerMovement : MonoBehaviour
             Vector3 low = new Vector3(bottom.x, feetY + Skin * 2f, bottom.z) + side * (i * r * 0.7f);
             if (!Raycast(low, dir, r + dist + 0.05f, out RaycastHit wall)) continue;
             if (IsWalkable(wall.normal)) continue;                       // es una rampa: se sube andando
-            if (Vector3.Dot(dir, -wall.normal) < 0.3f) continue;          // la rozamos de lado: no es para subir
+            if (Vector3.Dot(dir, -wall.normal) < 0.1f) continue;          // la rozamos casi paralela: no es para subir (14/12: 0,3 -> 0,1, sube también en diagonal)
 
             // Desde arriba, buscamos la cara superior del escalón
             Vector3 above = wall.point + dir * 0.05f;
@@ -431,15 +431,27 @@ public class PlayerMovement : MonoBehaviour
         return false;
     }
 
-    // Al bajar escaleras: si justo debajo del destino hay suelo a menos de Max Step Height, bájalo.
+    // Al bajar escaleras: si debajo del destino hay suelo a menos de Max Step Height, bájalo.
+    // (14/12) Antes miraba con UN rayo desde el centro: con medio cuerpo fuera del escalón (sobre todo
+    // en diagonal) el centro "veía" el escalón de abajo y bajaba al jugador aunque los pies aún
+    // estuvieran encima del de arriba -> la física lo empujaba de vuelta y "temblaba" / resbalaba.
+    // Ahora barre una esfera casi del ancho de los pies: manda el punto de apoyo MÁS ALTO.
     void SnapDown(ref Vector3 target)
     {
         if (capsule == null) return;
         GetCapsule(target, out _, out Vector3 bottom, out float r);
         float feetY = bottom.y - r;
 
-        if (!Raycast(bottom, Vector3.down, r + maxStepHeight, out RaycastHit h)) return;
-        if (!IsWalkable(h.normal)) return;
+        float castR = r * 0.9f;
+        Vector3 origin = bottom + Vector3.up * Skin;
+        if (!SphereCast(origin, castR, Vector3.down, (r - castR) + maxStepHeight + Skin * 2f, out RaycastHit h)) return;
+        if (!IsWalkable(h.normal))
+        {
+            // Ha tocado la arista de un escalón: mira la cara de arriba de verdad
+            if (!Raycast(h.point + Vector3.up * 0.05f, Vector3.down, 0.1f, out RaycastHit topFace) || !IsWalkable(topFace.normal))
+                return;
+            h = topFace;
+        }
 
         float drop = feetY - h.point.y;
         if (drop > Skin && drop <= maxStepHeight)
@@ -528,6 +540,22 @@ public class PlayerMovement : MonoBehaviour
         {
             if (IsSelf(hitBuffer[i].collider)) continue;
             if (hitBuffer[i].distance < best) { best = hitBuffer[i].distance; closest = hitBuffer[i]; found = true; }
+        }
+        return found;
+    }
+
+    // SphereCast que ignora triggers y al propio jugador (impacto más cercano)
+    bool SphereCast(Vector3 origin, float r, Vector3 dir, float distance, out RaycastHit closest)
+    {
+        closest = default;
+        int n = Physics.SphereCastNonAlloc(origin, r, dir, hitBuffer, distance, groundMask, QueryTriggerInteraction.Ignore);
+        float best = float.MaxValue;
+        bool found = false;
+        for (int i = 0; i < n; i++)
+        {
+            RaycastHit h = hitBuffer[i];
+            if (IsSelf(h.collider) || h.distance <= 0f) continue;
+            if (h.distance < best) { best = h.distance; closest = h; found = true; }
         }
         return found;
     }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 // T009 / T053 · La rueda de colores con el modelo 3D de la muñequera (SM_HUD_Wheel).
 // Es solo la parte VISUAL: la lógica (mantener R, elegir con el ratón, cámara lenta) sigue en ColorWheelUI.
@@ -157,6 +158,17 @@ public class ColorWheel3D : MonoBehaviour
     // Ángulo en pantalla (horario desde arriba) de un ángulo del modelo, sin contar el giro
     float Local(float a) => fixedLayout && mirror ? -a : a;
 
+    // (14/12) La rueda se coloca JUSTO ANTES de dibujar la cámara, no en LateUpdate:
+    // Cinemachine mueve la cámara en su propio LateUpdate y, según el orden, la rueda se quedaba
+    // un frame atrás y "vibraba" al moverse o girar.
+    void OnEnable() => RenderPipelineManager.beginCameraRendering += OnBeginCamera;
+    void OnDisable() => RenderPipelineManager.beginCameraRendering -= OnBeginCamera;
+
+    void OnBeginCamera(ScriptableRenderContext ctx, Camera c)
+    {
+        if (c == cam) Place();
+    }
+
     void Start()
     {
         ModeManager mm = ModeManager.Instance;
@@ -198,7 +210,7 @@ public class ColorWheel3D : MonoBehaviour
         return a != null ? a.angle : 0f;
     }
 
-    void LateUpdate()
+    void Place()
     {
         ModeManager mm = ModeManager.Instance;
         if (mm == null || cam == null) return;
