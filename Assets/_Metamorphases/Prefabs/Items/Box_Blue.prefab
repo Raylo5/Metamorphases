@@ -1,0 +1,139 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &3417661304597352040
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 4138619605527943098, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: health
+      value: 3.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 4138619605527943098, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: requiredMode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4138619605527943098, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: onBroken.m_PersistentCalls.m_Calls.Array.size
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4138619605527943098, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: onBroken.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4138619605527943098, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: onBroken.m_PersistentCalls.m_Calls.Array.data[0].m_Target
+      value: 
+      objectReference: {fileID: 4129056006696917567}
+    - target: {fileID: 4138619605527943098, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: onBroken.m_PersistentCalls.m_Calls.Array.data[0].m_CallState
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: 4138619605527943098, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: onBroken.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
+      value: Disappear
+      objectReference: {fileID: 0}
+    - target: {fileID: 4138619605527943098, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: onBroken.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
+      value: Materializer, Assembly-CSharp
+      objectReference: {fileID: 0}
+    - target: {fileID: 4138619605527943098, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: onBroken.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
+      value: UnityEngine.Object, UnityEngine
+      objectReference: {fileID: 0}
+    - target: {fileID: 7032937290240236926, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 171
+      objectReference: {fileID: 0}
+    - target: {fileID: 7032937290240236926, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -13.975009
+      objectReference: {fileID: 0}
+    - target: {fileID: 7032937290240236926, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -7
+      objectReference: {fileID: 0}
+    - target: {fileID: 7032937290240236926, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7032937290240236926, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7032937290240236926, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7032937290240236926, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7032937290240236926, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7032937290240236926, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7032937290240236926, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7697165890272249796, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: m_Name
+      value: Box_Blue
+      objectReference: {fileID: 0}
+    - target: {fileID: 8201389073055737361, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 95652d3280157e64c8c606b482278bba, type: 2}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7697165890272249796, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -1913818354764874344}
+  m_SourcePrefab: {fileID: 100100000, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+--- !u!114 &4129056006696917567 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: -7628919274492177321, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+  m_PrefabInstance: {fileID: 3417661304597352040}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5024938846135110060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 99c9d701c5c63e9448e2542a9a21cf3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Materializer
+--- !u!1 &5024938846135110060 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7697165890272249796, guid: 8bdfd1717e025e94d9df9d23fdac55ab, type: 3}
+  m_PrefabInstance: {fileID: 3417661304597352040}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &-1913818354764874344
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5024938846135110060}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1.0533695, z: 1}
+  m_Center: {x: -0.49999997, y: 0.52668476, z: -0.5}

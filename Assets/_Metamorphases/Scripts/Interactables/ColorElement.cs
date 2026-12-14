@@ -85,7 +85,9 @@ public class ColorElement : MonoBehaviour, IHittable
         currentHealth -= hit.damage;
         onCorrectHit?.Invoke();
         Shake(shakeAmount);
-        if (currentHealth <= 0f) Break();
+        // (14/12) Con decimales (0,6 - 0,2 - 0,2 - 0,2) el ordenador no llega a 0 exacto
+        // (se queda en 0,00000003): con un pequeño margen, 3 disparos de 0,2 rompen 0,6
+        if (currentHealth <= 0.001f) Break();
     }
 
     void Break()
