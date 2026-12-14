@@ -35,6 +35,9 @@
         },
         {
             "m_Id": "dabb01cfafe04446992524f22b32bce0"
+        },
+        {
+            "m_Id": "b21a68a025c748cf89d1814fff884433"
         }
     ],
     "m_Keywords": [],
@@ -167,6 +170,9 @@
         },
         {
             "m_Id": "202f31ceeef7492abe92c86e9594dcf3"
+        },
+        {
+            "m_Id": "4c5153835f4f4052829382711e9b057a"
         }
     ],
     "m_GroupDatas": [],
@@ -744,6 +750,20 @@
                     "m_Id": "4d305f5bcf0d47a3ac178a3cc63dadbb"
                 },
                 "m_SlotId": 0
+            }
+        },
+        {
+            "m_OutputSlot": {
+                "m_Node": {
+                    "m_Id": "4c5153835f4f4052829382711e9b057a"
+                },
+                "m_SlotId": 0
+            },
+            "m_InputSlot": {
+                "m_Node": {
+                    "m_Id": "cbd19be4bc584fa9965f917358ba2d34"
+                },
+                "m_SlotId": 8
             }
         }
     ],
@@ -2183,6 +2203,9 @@
         },
         {
             "m_Id": "dabb01cfafe04446992524f22b32bce0"
+        },
+        {
+            "m_Id": "b21a68a025c748cf89d1814fff884433"
         }
     ]
 }
@@ -3990,6 +4013,9 @@
             "m_Id": "8c1d1aafce4d40639baf1e4107d4805e"
         },
         {
+            "m_Id": "59aaf19566fc409a832e552b4019a6fe"
+        },
+        {
             "m_Id": "48b743557f1c45b8a0c508cf7a652435"
         }
     ],
@@ -5172,5 +5198,124 @@
         "m_SerializableColors": []
     },
     "m_SerializedDescriptor": "SurfaceDescription.AlphaClipThreshold"
+}
+
+{
+    "m_SGVersion": 1,
+    "m_Type": "UnityEditor.ShaderGraph.Internal.Vector4ShaderProperty",
+    "m_ObjectId": "b21a68a025c748cf89d1814fff884433",
+    "m_Guid": {
+        "m_GuidSerialized": "d12a9e7d-4e9d-42d4-8b37-9ffeb81f3f79"
+    },
+    "promotedFromAssetID": "",
+    "promotedFromCategoryName": "",
+    "promotedOrdering": -1,
+    "m_Name": "DetailSettings",
+    "m_DefaultRefNameVersion": 1,
+    "m_RefNameGeneratedByDisplayName": "DetailSettings",
+    "m_DefaultReferenceName": "_DetailSettings",
+    "m_OverrideReferenceName": "",
+    "m_GeneratePropertyBlock": true,
+    "m_UseCustomSlotLabel": false,
+    "m_CustomSlotLabel": "",
+    "m_DismissedVersion": 0,
+    "m_Precision": 0,
+    "overrideHLSLDeclaration": false,
+    "hlslDeclarationOverride": 0,
+    "m_Hidden": false,
+    "m_PerRendererData": false,
+    "m_customAttributes": [],
+    "m_Value": {
+        "x": 0.15,
+        "y": 4.0,
+        "z": 12.0,
+        "w": 0.0
+    }
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
+    "m_ObjectId": "1d8a929c71cc421da5a0a11ab1a15145",
+    "m_Id": 0,
+    "m_DisplayName": "DetailSettings",
+    "m_SlotType": 1,
+    "m_Hidden": false,
+    "m_ShaderOutputName": "Out",
+    "m_StageCapability": 3,
+    "m_Labels": [],
+    "m_Value": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 0.0
+    },
+    "m_DefaultValue": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 0.0
+    }
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.PropertyNode",
+    "m_ObjectId": "4c5153835f4f4052829382711e9b057a",
+    "m_Group": {
+        "m_Id": ""
+    },
+    "m_Name": "Property",
+    "m_DrawState": {
+        "m_Expanded": true,
+        "m_Position": {
+            "serializedVersion": "2",
+            "x": -2701.0,
+            "y": -19.000030517578125,
+            "width": 134.66668701171875,
+            "height": 36.000022888183594
+        }
+    },
+    "m_Slots": [
+        {
+            "m_Id": "1d8a929c71cc421da5a0a11ab1a15145"
+        }
+    ],
+    "synonyms": [],
+    "m_Precision": 0,
+    "m_PreviewExpanded": true,
+    "m_DismissedVersion": 0,
+    "m_PreviewMode": 0,
+    "m_CustomColors": {
+        "m_SerializableColors": []
+    },
+    "m_Property": {
+        "m_Id": "b21a68a025c748cf89d1814fff884433"
+    }
+}
+
+{
+    "m_SGVersion": 0,
+    "m_Type": "UnityEditor.ShaderGraph.Vector4MaterialSlot",
+    "m_ObjectId": "59aaf19566fc409a832e552b4019a6fe",
+    "m_Id": 8,
+    "m_DisplayName": "Detail",
+    "m_SlotType": 0,
+    "m_Hidden": false,
+    "m_ShaderOutputName": "Detail",
+    "m_StageCapability": 3,
+    "m_Labels": [],
+    "m_Value": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 0.0
+    },
+    "m_DefaultValue": {
+        "x": 0.0,
+        "y": 0.0,
+        "z": 0.0,
+        "w": 0.0
+    }
 }
 

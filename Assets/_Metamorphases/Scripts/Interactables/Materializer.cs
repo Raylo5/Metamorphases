@@ -89,6 +89,14 @@ public class Materializer : MonoBehaviour
         colWasEnabled = new bool[cols.Length];
         rendHiddenByMe = new bool[rends.Length];
         for (int i = 0; i < cols.Length; i++) colWasEnabled[i] = cols[i].enabled;
+        // (14/12) Si empieza oculto, al aparecer se encienden TODOS sus renderers y colliders.
+        // Antes se respetaba cómo estaban al empezar; pero una COPIA de un objeto que ya estaba oculto
+        // (las plataformas de PlatformStream) nacía con todo apagado y nunca llegaba a verse.
+        if (startState == StartState.Hidden)
+        {
+            for (int i = 0; i < cols.Length; i++) colWasEnabled[i] = !cols[i].isTrigger || cols[i].enabled;
+            for (int i = 0; i < rends.Length; i++) if (rends[i] != null && !rends[i].enabled) rendHiddenByMe[i] = true;
+        }
         block = new MaterialPropertyBlock();
         if (startState == StartState.Hidden) HideInstant();
     }

@@ -64,7 +64,14 @@ public class PlatformStream : MonoBehaviour
                 }
             // Guardado sin giro: si el edificio se recoloca (TutorialRoot gira), se recalcula bien en cada copia
             pivotOffsetLocal = Quaternion.Inverse(template.transform.rotation) * CenterOffset(template);
-            if (template.scene.IsValid()) template.SetActive(false);   // molde de la escena
+            if (template.scene.IsValid())
+            {
+                // Si el Materializer del molde ya lo ha ocultado (depende del orden en que Unity
+                // despierta los objetos), lo devolvemos a visible antes de usarlo de molde
+                Materializer tm = template.GetComponent<Materializer>();
+                if (tm != null) tm.AppearInstant();
+                template.SetActive(false);   // molde de la escena
+            }
         }
     }
 
