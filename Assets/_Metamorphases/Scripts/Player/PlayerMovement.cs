@@ -93,6 +93,9 @@ public class PlayerMovement : MonoBehaviour
     float dashTimer;
 
     const float Skin = 0.02f;
+    Collider groundCollider;           // (14/12) lo que pisa ahora mismo
+    MovingPlatform currentPlatform;    // (14/12) plataforma móvil bajo los pies (o null)
+    MovingPlatform ignoredPlatform;    // plataforma con la que ahora no hay choque físico (la llevamos nosotros)
     readonly RaycastHit[] hitBuffer = new RaycastHit[16];
     readonly Collider[] overlapBuffer = new Collider[16];
 
@@ -139,6 +142,9 @@ public class PlayerMovement : MonoBehaviour
         // para no confundir paredes o triggers con suelo.
         bool wasGrounded = groundedRaw;
         groundedRaw = CheckGround();
+        currentPlatform = groundedRaw && groundCollider != null ? groundCollider.GetComponentInParent<MovingPlatform>() : null;
+        if (currentPlatform != null) currentPlatform.NotifyPlayer();
+        UpdatePlatformCollision();
         if (groundedRaw && !wasGrounded) OnLanded();
         else if (!groundedRaw && wasGrounded) OnLeftGround();
 
@@ -207,6 +213,13 @@ public class PlayerMovement : MonoBehaviour
 
     void Jump(Vector3 horizontalVelocity, float force)
     {
+        // (14/12) Saltar desde una plataforma móvil conserva su velocidad (si no, se "quedaría atrás")
+        if (currentPlatform != null && IsGrounded)
+        {
+            Vector3 pv = currentPlatform.Velocity;
+            horizontalVelocity += new Vector3(pv.x, 0f, pv.z);
+            force += Mathf.Max(pv.y, 0f);
+        }
         rb.useGravity = true;
         rb.linearVelocity = new Vector3(horizontalVelocity.x, force, horizontalVelocity.z);
         graceTimer = 0.15f;
@@ -233,6 +246,10 @@ public class PlayerMovement : MonoBehaviour
             target = rb.position + SlideAlongWalls(rb.position, step);
             if (snapToGround) SnapDown(ref target);
         }
+
+        // (14/12) Encima de una plataforma móvil: nos movemos con ella (después del SnapDown,
+        // que aún "ve" la plataforma donde estaba al empezar este paso de física)
+        if (currentPlatform != null) target += currentPlatform.LastDelta;
 
         rb.Move(target, bodyRot);
     }
@@ -364,12 +381,34 @@ public class PlayerMovement : MonoBehaviour
         onDashEnd?.Invoke();
     }
 
+    // (14/12) Encima de una plataforma móvil el jugador ya se mueve con ella por código.
+    // Si además la física "choca" con ella (la plataforma sube y se mete un pelín en la cápsula),
+    // le da empujoncitos y el jugador vibra. Mientras la pisa, se desactiva ese choque físico
+    // (los rayos y barridos del suelo la siguen viendo, así que no se atraviesa).
+    void UpdatePlatformCollision()
+    {
+        if (ignoredPlatform == currentPlatform) return;
+        if (ignoredPlatform != null) SetPlatformCollision(ignoredPlatform, false);
+        ignoredPlatform = currentPlatform;
+        if (ignoredPlatform != null) SetPlatformCollision(ignoredPlatform, true);
+    }
+
+    void SetPlatformCollision(MovingPlatform p, bool ignore)
+    {
+        if (p == null) return;
+        Collider[] mine = GetComponentsInChildren<Collider>();
+        foreach (Collider pc in p.GetComponentsInChildren<Collider>())
+            foreach (Collider c in mine)
+                if (!c.isTrigger && !pc.isTrigger) Physics.IgnoreCollision(c, pc, ignore);
+    }
+
     // ---------- Suelo ----------
 
     // Misma esfera que el GroundDetector (usa sus Height / Radius / Length),
     // pero ignorando triggers, el propio jugador y las superficies demasiado inclinadas.
     bool CheckGround()
     {
+        groundCollider = null;
         Vector3 origin = rb.position + Vector3.up * gd.height;
         int n = Physics.SphereCastNonAlloc(origin, gd.radius, Vector3.down, hitBuffer, gd.length,
                                            groundMask, QueryTriggerInteraction.Ignore);
@@ -377,13 +416,13 @@ public class PlayerMovement : MonoBehaviour
         {
             RaycastHit h = hitBuffer[i];
             if (IsSelf(h.collider) || h.distance <= 0f) continue;
-            if (IsWalkable(h.normal)) return true;
+            if (IsWalkable(h.normal)) { groundCollider = h.collider; return true; }
 
             // La esfera ha tocado una arista (borde de un escalón): mira la cara de arriba de verdad
             if (Physics.Raycast(h.point + Vector3.up * 0.05f, Vector3.down, out RaycastHit top, 0.1f,
                                 groundMask, QueryTriggerInteraction.Ignore)
                 && !IsSelf(top.collider) && IsWalkable(top.normal))
-                return true;
+            { groundCollider = top.collider; return true; }
         }
         return false;
     }

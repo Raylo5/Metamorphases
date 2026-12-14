@@ -1790,11 +1790,15 @@ MonoBehaviour:
   cornerSize: 0.16
   openViewport: {x: 0.5, y: 0.5}
   openSize: 0.55
-  cornerDistance: 0.06
-  openDistance: 0.3
+  cornerDistance: 0.5
+  openDistance: 1
   openSpeed: 14
   spinSpeed: 10
   cornerTilt: {x: 0, y: 0}
+  fixedLayout: 1
+  topColor: 3
+  rightColor: 2
+  activeGlow: 0.2
   dimFactor: 0.45
   closedOthersFactor: 0.3
   closedShowLocked: 0

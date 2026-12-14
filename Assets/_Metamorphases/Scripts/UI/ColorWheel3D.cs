@@ -171,6 +171,8 @@ public class ColorWheel3D : MonoBehaviour
 
     void Start()
     {
+        // (14/12) A la capa HUD (si existe): se dibuja encima de todo con el Render Objects del renderer
+        if (wheel != null) CameraHUDCanvas.SetLayerRecursive(wheel, LayerMask.NameToLayer("HUD"));
         ModeManager mm = ModeManager.Instance;
         if (mm != null) mm.onChangeRejected.AddListener(Shake);
         spin = TargetSpin(mm != null ? mm.CurrentMode : ColorMode.None);
@@ -234,8 +236,13 @@ public class ColorWheel3D : MonoBehaviour
         float worldHeight = 2f * distance * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
         float scale = (size * worldHeight * 0.5f) / modelRadius;
 
-        Vector3 worldPos = cam.ViewportToWorldPoint(new Vector3(vp.x, vp.y, distance));
-        wheel.position = worldPos;
+        // (14/12) Si la rueda es hija de la cámara, se coloca en coordenadas LOCALES de la cámara:
+        // números pequeños y exactos (en el mundo, lejos del origen, los decimales no llegan y tiembla)
+        bool local = wheel.parent == cam.transform;
+        float halfH = distance * Mathf.Tan(cam.fieldOfView * 0.5f * Mathf.Deg2Rad);
+        Vector3 localPos = new Vector3((vp.x - 0.5f) * 2f * halfH * cam.aspect, (vp.y - 0.5f) * 2f * halfH, distance);
+        if (local) wheel.localPosition = localPos;
+        else wheel.position = cam.ViewportToWorldPoint(new Vector3(vp.x, vp.y, distance));
         wheel.localScale = new Vector3(fixedLayout && mirror ? -scale : scale, scale, scale);
 
         // Giro: disposición fija (siempre igual) o el color activo arriba (con un giro suave al cambiar)
@@ -252,9 +259,10 @@ public class ColorWheel3D : MonoBehaviour
         }
 
         // El modelo mira a la cámara: su eje Z apunta hacia delante de la cámara
-        wheel.rotation = cam.transform.rotation
-                         * Quaternion.Euler(tilt.x, tilt.y, 0f)
+        Quaternion rel = Quaternion.Euler(tilt.x, tilt.y, 0f)
                          * Quaternion.AngleAxis(spin + shake, Vector3.forward);   // + = antihorario visto desde la cámara
+        if (local) wheel.localRotation = rel;
+        else wheel.rotation = cam.transform.rotation * rel;
 
         // Segmentos: cuáles se ven y con qué brillo
         foreach (Segment s in segs)

@@ -14,8 +14,11 @@ public class CameraHUDCanvas : MonoBehaviour
 {
     [Tooltip("La Main Camera. Vacío = Camera.main")]
     public Camera cam;
-    [Tooltip("Distancia a la cámara (m). Delante de los brazos y por encima del Near Clip Plane")]
-    public float distance = 0.05f;
+    [Tooltip("Distancia a la cámara (m). (14/12) Con la capa HUD + Render Objects pon 1: muy cerca (0,05) " +
+             "los números son tan pequeños que el HUD tiembla lejos del origen del mundo")]
+    public float distance = 1f;
+    [Tooltip("Pone el Canvas y todo lo de dentro en la capa 'HUD' (si existe)")]
+    public bool useHudLayer = true;
     [Tooltip("Alto de referencia del diseño (como el Canvas Scaler: 1080)")]
     public float referenceHeight = 1080f;
 
@@ -32,6 +35,7 @@ public class CameraHUDCanvas : MonoBehaviour
         canvas.renderMode = RenderMode.WorldSpace;
         canvas.worldCamera = cam;
         transform.SetParent(cam.transform, false);
+        if (useHudLayer) SetLayerRecursive(transform, LayerMask.NameToLayer("HUD"));
         Fit();
     }
 
@@ -41,6 +45,13 @@ public class CameraHUDCanvas : MonoBehaviour
     void OnBeginCamera(ScriptableRenderContext ctx, Camera c)
     {
         if (c == cam) Fit();
+    }
+
+    public static void SetLayerRecursive(Transform t, int layer)
+    {
+        if (layer < 0) return;
+        t.gameObject.layer = layer;
+        foreach (Transform c in t) SetLayerRecursive(c, layer);
     }
 
     void Fit()
