@@ -33,6 +33,9 @@ public class MovingPlatform : MonoBehaviour
     public Vector3 offset = new Vector3(0f, 0f, 6f);
     [Tooltip("PingPong = ida y vuelta · Loop = del último vuelve al primero · Once = llega al final y para")]
     public Mode mode = Mode.PingPong;
+    [Tooltip("(14/12) Los puntos marcan dónde va el CENTRO del modelo (no su pivote). " +
+             "Útil si el pivote del modelo está en una esquina")]
+    public bool useModelCenter = true;
 
     [Header("Movimiento")]
     [Tooltip("Velocidad (m/s)")]
@@ -71,8 +74,16 @@ public class MovingPlatform : MonoBehaviour
         rb.interpolation = RigidbodyInterpolation.Interpolate;
         space = transform.parent;
 
+        // Del pivote al centro de lo que se ve, en el espacio del padre (sigue bien aunque el edificio gire)
+        Vector3 centerLocal = Vector3.zero;
+        if (useModelCenter)
+        {
+            Vector3 c = ModelCenter(transform);
+            centerLocal = space != null ? space.InverseTransformVector(c - transform.position) : c - transform.position;
+        }
         if (includeStart || points.Count == 0) path.Add(ToSpace(transform.position));
-        foreach (Transform p in points) if (p != null) path.Add(ToSpace(p.position));
+        // Cada punto = dónde va el centro -> el pivote tiene que ir a (punto - desfase)
+        foreach (Transform p in points) if (p != null) path.Add(ToSpace(p.position) - centerLocal);
         if (points.Count == 0) path.Add(path[0] + offset);
 
         from = 0; to = Mathf.Min(1, path.Count - 1);
@@ -188,10 +199,31 @@ public class MovingPlatform : MonoBehaviour
     /// PlayerMovement lo llama cada paso de física mientras el jugador está encima
     public void NotifyPlayer() => playerOnTimer = 0.1f;
 
+    // Centro de las mallas del objeto (y sus hijos), en mundo. Ignora mallas fusionadas por static batching.
+    public static Vector3 ModelCenter(Transform root)
+    {
+        bool any = false;
+        Bounds total = new Bounds(root.position, Vector3.zero);
+        foreach (MeshFilter mf in root.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (mf.sharedMesh == null || mf.sharedMesh.name.StartsWith("Combined Mesh")) continue;
+            Bounds mb = mf.sharedMesh.bounds;
+            Matrix4x4 m = mf.transform.localToWorldMatrix;
+            for (int c = 0; c < 8; c++)
+            {
+                Vector3 corner = m.MultiplyPoint3x4(mb.center + Vector3.Scale(mb.extents,
+                    new Vector3((c & 1) == 0 ? -1 : 1, (c & 2) == 0 ? -1 : 1, (c & 4) == 0 ? -1 : 1)));
+                if (!any) { total = new Bounds(corner, Vector3.zero); any = true; } else total.Encapsulate(corner);
+            }
+        }
+        return any ? total.center : root.position;
+    }
+
     void OnDrawGizmos()
     {
         Gizmos.color = new Color(1f, 0.4f, 0.2f, 0.9f);
-        Vector3 prev = transform.position;
+        // En el editor la línea sale del centro del modelo si Use Model Center está marcado
+        Vector3 prev = (!Application.isPlaying && useModelCenter && points.Count > 0) ? ModelCenter(transform) : transform.position;
         bool first = true;
         if (Application.isPlaying && path.Count > 1)
         {
