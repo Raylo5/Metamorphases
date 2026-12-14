@@ -40,7 +40,17 @@ public class ColorWheel3D : MonoBehaviour
     [Tooltip("Inclinación de la rueda pequeña (grados) para que se lea como un objeto 3D")]
     public Vector2 cornerTilt = new Vector2(15f, -20f);
 
+    [Header("Disposición (14/12)")]
+    [Tooltip("Cada color siempre en el mismo sitio (la rueda no gira). Desmarcado = el activo siempre arriba (como antes)")]
+    public bool fixedLayout = true;
+    [Tooltip("Color que va arriba")]
+    public ColorMode topColor = ColorMode.Yellow;
+    [Tooltip("Color que va abajo a la DERECHA (el que queda va abajo a la izquierda)")]
+    public ColorMode rightColor = ColorMode.Red;
+
     [Header("Colores")]
+    [Tooltip("Cuánto brilla (se aclara) el color activo: 0 = nada, 1 = blanco")]
+    [Range(0f, 1f)] public float activeGlow = 0.2f;
     [Tooltip("Brillo de los segmentos no señalados con la rueda abierta")]
     [Range(0f, 1f)] public float dimFactor = 0.45f;
     [Tooltip("Rueda pequeña: brillo de los colores que no son el activo (0 = negro, 1 = como el activo)")]
@@ -79,6 +89,8 @@ public class ColorWheel3D : MonoBehaviour
     float spin;                      // giro actual (grados)
     float shakeT = 999f;
     float modelRadius = 0.02f;
+    bool mirror;                     // disposición fija: el modelo se ve en espejo si el orden lo pide
+    float fixedSpin;
     ColorMode hovered = ColorMode.None;
     static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
@@ -130,7 +142,20 @@ public class ColorWheel3D : MonoBehaviour
             if (segs[i] == null) Debug.LogWarning($"ColorWheel3D: no encuentro el segmento {(ColorMode)(i + 1)} (Seg_Blue/Seg_Red/Seg_Yellow).");
 
         modelRadius = Mathf.Max(0.001f, maxR);   // radio en unidades del modelo (escala 1)
+
+        // Disposición fija: qué giro deja 'topColor' arriba y 'rightColor' abajo a la derecha.
+        // Si en el modelo el orden es el contrario, la rueda se ve en espejo (sin tocar Blender).
+        Segment top = Get(topColor), right = Get(rightColor);
+        if (top != null && right != null)
+        {
+            float rel = Mathf.Repeat(right.angle - top.angle, 360f);
+            mirror = rel > 180f;
+            fixedSpin = mirror ? -top.angle : top.angle;
+        }
     }
+
+    // Ángulo en pantalla (horario desde arriba) de un ángulo del modelo, sin contar el giro
+    float Local(float a) => fixedLayout && mirror ? -a : a;
 
     void Start()
     {
@@ -152,6 +177,7 @@ public class ColorWheel3D : MonoBehaviour
     {
         Segment s = Get(mode), a = Get(active);
         if (s == null) return 0f;
+        if (fixedLayout) return Mathf.Repeat(Local(s.angle) - fixedSpin, 360f);
         float baseAng = a != null ? a.angle : (segs[0] != null ? segs[0].angle : 0f);
         return Mathf.Repeat(s.angle - baseAng, 360f);
     }
@@ -166,6 +192,7 @@ public class ColorWheel3D : MonoBehaviour
 
     float TargetSpin(ColorMode active)
     {
+        if (fixedLayout) return fixedSpin;
         Segment a = Get(active);
         if (a == null) a = segs[0];
         return a != null ? a.angle : 0f;
@@ -197,9 +224,9 @@ public class ColorWheel3D : MonoBehaviour
 
         Vector3 worldPos = cam.ViewportToWorldPoint(new Vector3(vp.x, vp.y, distance));
         wheel.position = worldPos;
-        wheel.localScale = Vector3.one * scale;
+        wheel.localScale = new Vector3(fixedLayout && mirror ? -scale : scale, scale, scale);
 
-        // Giro: el color activo arriba (con un giro suave al cambiar)
+        // Giro: disposición fija (siempre igual) o el color activo arriba (con un giro suave al cambiar)
         spin = Mathf.LerpAngle(spin, TargetSpin(mm.CurrentMode), 1f - Mathf.Exp(-spinSpeed * dt));
         Vector2 tilt = cornerTilt * (1f - k);
 
@@ -235,6 +262,7 @@ public class ColorWheel3D : MonoBehaviour
             Color c = s.baseColor * bright;
             bool isHovered = open && s.mode == hovered;
             if (isHovered) c = Color.Lerp(s.baseColor, Color.white, hoverGlow);   // se ilumina
+            else if (isActive) c = Color.Lerp(c, Color.white, activeGlow);         // el activo brilla un poco
             c.a = s.baseColor.a;
             s.r.GetPropertyBlock(mpb);
             mpb.SetColor(BaseColorId, c);

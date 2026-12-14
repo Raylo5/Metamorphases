@@ -33,7 +33,7 @@ MonoBehaviour:
   m_Name: FullScreenPassRendererFeature
   m_EditorClassIdentifier: 
   m_Active: 1
-  injectionPoint: 550
+  injectionPoint: 450
   fetchColorBuffer: 1
   requirements: 3
   passMaterial: {fileID: 2100000, guid: 9e8440a236cbe5c4c936ea05e44905d5, type: 2}
