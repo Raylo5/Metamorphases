@@ -76,6 +76,15 @@ public class PlayerMovement : MonoBehaviour
     public bool IsDashing => dashTimer > 0f;
     // Multiplica la velocidad del modo (1 = normal). Lo pone el arma equipada (sprint de los guantes).
     public float SpeedMultiplier { get; set; } = 1f;
+    /// (15/12) Saltos extra permitidos: -1 = los del modo (ModeData) · 0 = sin doble salto. Lo pone el arma.
+    public int ExtraJumpsOverride { get; set; } = -1;
+    int ExtraJumps(ModeData data) => ExtraJumpsOverride >= 0 ? ExtraJumpsOverride : (data != null ? data.extraJumps : 0);
+
+    [Header("En el aire (15/12)")]
+    [Tooltip("Al saltar corriendo conservas la velocidad del despegue (puedes girar, pero no acelerar más)")]
+    public bool keepAirMomentum = true;
+    [Tooltip("Cuánto pierde por segundo esa velocidad extra hasta la normal (m/s²). 0 = la conserva entera")]
+    public float airMomentumDecay = 3f;
     // Ralentización al cargar un ataque especial (1 = normal). La pone el arma que está cargando.
     public float ChargeSpeedMultiplier { get; set; } = 1f;
 
@@ -198,7 +207,7 @@ public class PlayerMovement : MonoBehaviour
         if (IsGrounded)
         {
             Jump(currentMov * Speed() + pushVelocity, data != null ? data.jumpForce : fallbackJump);
-            extraJumpsLeft = data != null ? data.extraJumps : 0;
+            extraJumpsLeft = ExtraJumps(data);
             onJump?.Invoke();
         }
         else if (extraJumpsLeft > 0)
@@ -263,9 +272,15 @@ public class PlayerMovement : MonoBehaviour
         Vector3 horizontal = new Vector3(v.x, 0f, v.z);
         if (wish.sqrMagnitude > 0.01f)
         {
-            // Empuja suavemente la velocidad hacia donde apunta el jugador
-            Vector3 target = wish * Speed();
-            horizontal = Vector3.MoveTowards(horizontal, target, airControl * Speed() * 4f * dt);
+            // Empuja suavemente la velocidad hacia donde apunta el jugador.
+            // (15/12) Si vas más rápido que la velocidad normal (has saltado corriendo), no te frena de golpe:
+            // conservas esa velocidad (que se va perdiendo poco a poco), pero no puedes acelerar más en el aire.
+            float speed = Speed();
+            float targetSpeed = speed;
+            if (keepAirMomentum)
+                targetSpeed = Mathf.Max(speed, horizontal.magnitude - airMomentumDecay * dt);
+            Vector3 target = wish.normalized * Mathf.Min(wish.magnitude, 1f) * targetSpeed;
+            horizontal = Vector3.MoveTowards(horizontal, target, airControl * speed * 4f * dt);
         }
         // Si vamos contra una pared, quitamos la parte de la velocidad que la empuja
         if (horizontal.sqrMagnitude > 0.0001f && capsule != null)
@@ -287,7 +302,7 @@ public class PlayerMovement : MonoBehaviour
         pushVelocity = Vector3.zero;
         rb.linearVelocity = new Vector3(h.x, rb.linearVelocity.y, h.z);
         ModeData data = CurrentData();
-        extraJumpsLeft = data != null ? data.extraJumps : 0;
+        extraJumpsLeft = ExtraJumps(data);
     }
 
     void OnLanded()
@@ -329,7 +344,7 @@ public class PlayerMovement : MonoBehaviour
         if (wasOnGround && refillExtraJumps)
         {
             ModeData data = CurrentData();
-            extraJumpsLeft = data != null ? data.extraJumps : 0;
+            extraJumpsLeft = ExtraJumps(data);
         }
     }
 

@@ -48,6 +48,13 @@ public class GlovesWeapon : WeaponBase
     [Range(0.3f, 1f)] public float exhaustedSpeedMultiplier = 0.8f;
     [Tooltip("Shift también sirve para correr (además del click derecho)")]
     public bool sprintWithShift = true;
+    [Header("Doble salto (15/12)")]
+    [Tooltip("Desmarcado = con los guantes NO hay doble salto (aunque MD_Yellow tenga Extra Jumps = 1)")]
+    public bool allowDoubleJump = true;
+
+    [Tooltip("(15/12) Solo se corre en el suelo: en el aire no se empieza a correr ni se gasta stamina " +
+             "(si saltas corriendo conservas el impulso del despegue, pero no aceleras más)")]
+    public bool sprintOnlyOnGround = true;
 
     [Header("Shoryuken · T028")]
     [Tooltip("Segundos desde que se pulsa hasta que está cargado (incluye el 'Hold Threshold')")]
@@ -104,9 +111,24 @@ public class GlovesWeapon : WeaponBase
         Stamina = staminaMax;
     }
 
+    public override void Equip()
+    {
+        base.Equip();
+        if (player == null) player = FindAnyObjectByType<PlayerMovement>();
+        if (player != null) player.ExtraJumpsOverride = allowDoubleJump ? -1 : 0;
+    }
+
+    void OnValidate()
+    {
+        // Para poder cambiarlo en Play y probar al momento
+        if (Application.isPlaying && IsEquipped && player != null)
+            player.ExtraJumpsOverride = allowDoubleJump ? -1 : 0;
+    }
+
     public override void Unequip(bool silent = false)
     {
         base.Unequip(silent);
+        if (player != null) player.ExtraJumpsOverride = -1;   // los otros modos usan su ModeData
         if (leftHand != null) leftHand.localPosition = leftRest;
         if (rightHand != null) rightHand.localPosition = rightRest;
         IsUppercutting = false;
@@ -223,7 +245,9 @@ public class GlovesWeapon : WeaponBase
     void UpdateStamina(float dt)
     {
         Vector2 move = GameInput.Actions.Player.Move.ReadValue<Vector2>();
-        bool wantsSprint = sprintHeld && move.sqrMagnitude > 0.01f && !IsExhausted && !IsCharging;
+        bool onGround = player == null || player.IsGrounded;
+        bool wantsSprint = sprintHeld && move.sqrMagnitude > 0.01f && !IsExhausted && !IsCharging
+                           && (!sprintOnlyOnGround || onGround);
         SetSprinting(wantsSprint && Stamina > 0f);
 
         if (IsSprinting)

@@ -1017,6 +1017,8 @@ MonoBehaviour:
   onDashEnd:
     m_PersistentCalls:
       m_Calls: []
+  keepAirMomentum: 1
+  airMomentumDecay: 3
 --- !u!114 &3652065224804617139
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1597,7 +1599,7 @@ Transform:
   m_GameObject: {fileID: 4952086302151195928}
   serializedVersion: 2
   m_LocalRotation: {x: 0.017500253, y: -0.8071192, z: 0.023954827, w: 0.58964276}
-  m_LocalPosition: {x: 0, y: 1.3699999, z: 0}
+  m_LocalPosition: {x: 0, y: 1.3699989, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2594,8 +2596,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6436263297089306113}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.017500253, y: -0.8071192, z: 0.023954827, w: 0.58964276}
-  m_LocalPosition: {x: 0, y: 1.3699999, z: 0}
+  m_LocalRotation: {x: 0.019520862, y: -0.84166694, z: 0.030494839, w: 0.53878176}
+  m_LocalPosition: {x: 0, y: 1.3699989, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -2672,7 +2674,7 @@ MonoBehaviour:
   ReferenceFrame: 0
   RecenterTarget: 0
   PanAxis:
-    Value: -107.69984
+    Value: -114.75042
     Center: 0
     Range: {x: -180, y: 180}
     Wrap: 1
@@ -2682,7 +2684,7 @@ MonoBehaviour:
       Time: 2
     Restrictions: 0
   TiltAxis:
-    Value: 3.4000127
+    Value: 4.150007
     Center: 0
     Range: {x: -70, y: 70}
     Wrap: 0
@@ -2981,9 +2983,11 @@ MonoBehaviour:
   exhaustedRegenFactor: 0.5
   exhaustedSpeedMultiplier: 0.8
   sprintWithShift: 1
+  allowDoubleJump: 0
+  sprintOnlyOnGround: 1
   chargeTime: 1.5
   chargeMoveSpeed: 0.35
-  launchSpeed: 12
+  launchSpeed: 10
   launchForward: 2
   shoryukenDamage: 2
   shoryukenHitTime: 0.35

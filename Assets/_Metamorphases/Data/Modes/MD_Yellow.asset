@@ -13,12 +13,12 @@ MonoBehaviour:
   m_Name: MD_Yellow
   m_EditorClassIdentifier: 
   mode: 3
-  displayName: "Guantes"
+  displayName: Guantes
   worldColor: {r: 1, g: 0.85, b: 0.2, a: 1}
   icon: {fileID: 0}
   moveSpeed: 8
   jumpForce: 5.5
   extraJumps: 1
-  extraJumpForce: 6.5
+  extraJumpForce: 6
   airControl: 0.6
   interactTime: 0.3
