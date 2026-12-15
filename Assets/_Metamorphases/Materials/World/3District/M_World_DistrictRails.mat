@@ -22,7 +22,7 @@ Material:
   m_PrefabAsset: {fileID: 0}
   m_Name: M_World_DistrictRails
   m_Shader: {fileID: -6465566751694194690, guid: c50f7ca61bb43c5459867682ca90a02d, type: 3}
-  m_Parent: {fileID: 2100000, guid: 3bfbd4b564d454d4c9c96ca0a3c10696, type: 2}
+  m_Parent: {fileID: 2100000, guid: b04e650384c038a45bbf875ffe5cbaf0, type: 2}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
   m_InvalidKeywords: []

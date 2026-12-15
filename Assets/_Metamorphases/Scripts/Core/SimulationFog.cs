@@ -49,6 +49,15 @@ public class SimulationFog : MonoBehaviour
     [Tooltip("Lo que está más abajo que esto ya no se ve")]
     public float depthFogEnd = -40f;
 
+    [Header("Solo en el EDITOR (para construir) · no afecta al Play")]
+    [Tooltip("Marcado: fuera de Play se usan estos valores (ves lejos y sin vacío). " +
+             "Al darle a Play se usan los de arriba, como siempre")]
+    public bool editorPreview = true;
+    public float editorFogStart = 60f;
+    public float editorFogEnd = 400f;
+    public float editorHeightFogEnd = 200f;
+    [Range(0f, 1f)] public float editorVoidAmount = 1f;
+
     static readonly int TopID = Shader.PropertyToID("_MM_SkyTop");
     static readonly int HorizonID = Shader.PropertyToID("_MM_SkyHorizon");
     static readonly int BottomID = Shader.PropertyToID("_MM_SkyBottom");
@@ -85,14 +94,21 @@ public class SimulationFog : MonoBehaviour
 
     void Push()
     {
+        bool preview = editorPreview && !Application.isPlaying;
+        float fs = preview ? editorFogStart : fogStart;
+        float fe = preview ? editorFogEnd : fogEnd;
+        float hs = preview ? Mathf.Min(heightFogStart, editorHeightFogEnd - 1f) : heightFogStart;
+        float he = preview ? editorHeightFogEnd : heightFogEnd;
+        float va = preview ? editorVoidAmount : voidAmount;
+
         Shader.SetGlobalColor(TopID, skyTop);
         Shader.SetGlobalColor(HorizonID, skyHorizon);
         Shader.SetGlobalColor(BottomID, skyBottom);
-        Shader.SetGlobalVector(ShapeID, new Vector4(horizonHeight, blendUp, blendDown, voidAmount));
+        Shader.SetGlobalVector(ShapeID, new Vector4(horizonHeight, blendUp, blendDown, va));
         Shader.SetGlobalVector(TintID, new Vector4(skyTintStrength, voidTintStrength, 0, 0));
-        Shader.SetGlobalVector(DistID, new Vector4(fogStart, Mathf.Max(fogEnd, fogStart + 0.01f), 1f, 0));
+        Shader.SetGlobalVector(DistID, new Vector4(fs, Mathf.Max(fe, fs + 0.01f), 1f, 0));
         Shader.SetGlobalVector(HeightID, new Vector4(
-            heightFogStart, Mathf.Max(heightFogEnd, heightFogStart + 0.01f),
+            hs, Mathf.Max(he, hs + 0.01f),
             depthFogStart, Mathf.Min(depthFogEnd, depthFogStart - 0.01f)));
     }
 
