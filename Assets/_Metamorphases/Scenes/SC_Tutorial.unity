@@ -19375,6 +19375,17 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5690293650727211798, guid: 7180343a726b9734dbffbf1738266afb, type: 3}
   m_PrefabInstance: {fileID: 323517489}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &323742608 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5213211682779017980, guid: 01c9c8004c4e36140914e2fc3d0bb85a, type: 3}
+  m_PrefabInstance: {fileID: 832105675}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf6c8b3cbe4c69f4996c46cfee8091ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SFXPlayer
 --- !u!1001 &323786238
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -51166,19 +51177,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5939583847360680605, guid: 01c9c8004c4e36140914e2fc3d0bb85a, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.03920245
+      value: 0.99805796
       objectReference: {fileID: 0}
     - target: {fileID: 5939583847360680605, guid: 01c9c8004c4e36140914e2fc3d0bb85a, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.0022432413
+      value: 0.0571107
       objectReference: {fileID: 0}
     - target: {fileID: 5939583847360680605, guid: 01c9c8004c4e36140914e2fc3d0bb85a, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.99759686
+      value: 0.024834549
       objectReference: {fileID: 0}
     - target: {fileID: 5939583847360680605, guid: 01c9c8004c4e36140914e2fc3d0bb85a, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.057084408
+      value: -0.0014210783
       objectReference: {fileID: 0}
     - target: {fileID: 6017791986863973434, guid: 01c9c8004c4e36140914e2fc3d0bb85a, type: 3}
       propertyPath: m_Name
@@ -54311,7 +54322,19 @@ MonoBehaviour:
       m_Calls: []
   onBlocked:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 323742608}
+        m_TargetAssemblyTypeName: SFXPlayer, Assembly-CSharp
+        m_MethodName: Play
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   onPlayerHit:
     m_PersistentCalls:
       m_Calls: []
