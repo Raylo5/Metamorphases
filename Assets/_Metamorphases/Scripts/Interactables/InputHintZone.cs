@@ -80,8 +80,16 @@ public class InputHintZone : MonoBehaviour
         onPerformed?.Invoke();
     }
 
-    /// Para eventos: fuerza mostrarlo aunque no estés dentro (y vuelve a contar)
-    public void ShowNow() { done = false; inside = true; insideTimer = showDelay; }
+    /// Para eventos: lo muestra aunque no estés dentro (respeta "Show Delay"; v2 16/12).
+    /// Truco: con el Box Collider desactivado, la zona solo sale con esto (al coger un arma, al fallar un disparo...).
+    public void ShowNow()
+    {
+        if (!inside) { inside = true; insideTimer = 0f; }   // si ya estaba en marcha, no reinicia la espera
+        done = false;
+    }
+
+    /// Lo muestra al momento, sin esperar el "Show Delay"
+    public void ShowImmediately() { done = false; inside = true; insideTimer = showDelay; }
 
     void Update()
     {

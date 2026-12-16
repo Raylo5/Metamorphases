@@ -876,6 +876,7 @@ GameObject:
   - component: {fileID: 3652065224804617139}
   - component: {fileID: 8189909774801930073}
   - component: {fileID: 6704955394715346688}
+  - component: {fileID: 329291264160027375}
   m_Layer: 3
   m_Name: Player
   m_TagString: Untagged
@@ -1069,6 +1070,44 @@ MonoBehaviour:
   searchRoot: {fileID: 0}
   popTime: 0.35
   popScale: 1.6
+--- !u!114 &329291264160027375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3308979014113264352}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 62dd16a0e7e069347ba4f96682f3f2b7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerAudio
+  footsteps: []
+  jump: []
+  doubleJump: []
+  land: []
+  hurt: []
+  fall: []
+  output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
+  volume: 0.7
+  footstepVolume: 0.5
+  noColor:
+    stride: 2
+    pitch: 1
+    volume: 1
+  blue:
+    stride: 2
+    pitch: 1
+    volume: 1
+  red:
+    stride: 2.3
+    pitch: 0.85
+    volume: 1.15
+  yellow:
+    stride: 1.6
+    pitch: 1.12
+    volume: 0.85
+  minSpeed: 0.8
 --- !u!1 &3392126887241251215
 GameObject:
   m_ObjectHideFlags: 0
@@ -1583,6 +1622,7 @@ GameObject:
   - component: {fileID: 1453404908950189041}
   - component: {fileID: 5122297361225800087}
   - component: {fileID: 2068523654346749886}
+  - component: {fileID: 5390906916668347647}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -1598,7 +1638,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4952086302151195928}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.017500253, y: -0.8071192, z: 0.023954827, w: 0.58964276}
+  m_LocalRotation: {x: 0.019520862, y: -0.84166694, z: 0.030494839, w: 0.53878176}
   m_LocalPosition: {x: 0, y: 1.3699989, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1810,6 +1850,21 @@ MonoBehaviour:
   hoverGlow: 0.35
   shakeAmount: 8
   shakeTime: 0.3
+--- !u!114 &5390906916668347647
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4952086302151195928}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf32d999b9de26a48a69df305bfd75f9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BitCrusher
+  bitDepth: 12
+  downsample: 2
+  mix: 0.25
 --- !u!1 &4972656892411982127
 GameObject:
   m_ObjectHideFlags: 0
@@ -2969,8 +3024,8 @@ MonoBehaviour:
   punchInterval: 0.12
   inputBuffer: 0.15
   damage: 0.4
-  reach: 1.1
-  radius: 0.6
+  reach: 1.35
+  radius: 0.75
   leftHand: {fileID: 3130075768326626697}
   rightHand: {fileID: 842742362925838115}
   punchDistance: 0.35

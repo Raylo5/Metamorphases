@@ -283,6 +283,7 @@ GameObject:
   - component: {fileID: 4139126485759531306}
   - component: {fileID: 2057370303908492568}
   - component: {fileID: 2822265507359276160}
+  - component: {fileID: 5458845552337102697}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -308,6 +309,7 @@ RectTransform:
   - {fileID: 2148229586463504170}
   - {fileID: 3280562269828260557}
   - {fileID: 7314210995209771598}
+  - {fileID: 7111977933096149373}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -420,6 +422,34 @@ MonoBehaviour:
   onSlotHovered:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &5458845552337102697
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 100488478870317226}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 431a4c27351da174ba1f12da0c26c4eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIButtonSounds
+  hover: {fileID: 0}
+  press: {fileID: 0}
+  back: {fileID: 0}
+  pauseOpen: {fileID: 0}
+  pauseClose: {fileID: 0}
+  output: {fileID: -3488101938165580584, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
+  volume: 0.6
+  backWords:
+  - Back
+  - Volver
+  - Atras
+  - "Atr\xE1s"
+  - Resume
+  - Reanudar
+  - Close
+  - Cerrar
 --- !u!1 &134312014024712405
 GameObject:
   m_ObjectHideFlags: 0
@@ -769,6 +799,80 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &1307556651597804827
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7111977933096149373}
+  - component: {fileID: 1819740842748420400}
+  m_Layer: 5
+  m_Name: InputHint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &7111977933096149373
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1307556651597804827}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3280504385451224235}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0}
+  m_AnchorMax: {x: 0.5, y: 0}
+  m_AnchoredPosition: {x: 0, y: 170}
+  m_SizeDelta: {x: 100, y: 100}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1819740842748420400
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1307556651597804827}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b6bb31c107903824789788f84a2145bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InputHintUI
+  rUp: {fileID: 21300000, guid: 245cce4416d4fa44187896ee5fa2d4a9, type: 3}
+  rDown: {fileID: 21300000, guid: 87a8cb6ac177a4048aa790c627968728, type: 3}
+  shiftUp: {fileID: 21300000, guid: 9b9dffba190bcbc43bdbec9c5ee7e713, type: 3}
+  shiftDown: {fileID: 21300000, guid: 78ed1bf0f85d7774d9b5489e9b6d3d49, type: 3}
+  spaceUp: {fileID: 21300000, guid: 916ae99a219386142995bc71f8594c7c, type: 3}
+  spaceDown: {fileID: 21300000, guid: ca9777bf3a97b9f419fb8f69b58215b9, type: 3}
+  wasdUp: {fileID: 21300000, guid: 2a69ca2286801df4aa142f2ce493a80a, type: 3}
+  wasdDown: {fileID: 21300000, guid: f204aca4aba87df43bc696e411c30c67, type: 3}
+  wasdW: {fileID: 21300000, guid: 329eef407fbefbb4a9cd2fd329a94546, type: 3}
+  wasdA: {fileID: 21300000, guid: a2696ac2e8c6d6e46af3ffb4cce0fb8e, type: 3}
+  wasdS: {fileID: 21300000, guid: 57a77ee4af4b3e548bbc45ac2b8bd463, type: 3}
+  wasdD: {fileID: 21300000, guid: b37c0a4adda0b6d46b3ee55430ea7bbe, type: 3}
+  mouse: {fileID: 21300000, guid: edd8c180ba9f34247aece914078d4ffb, type: 3}
+  mouseLMB: {fileID: 21300000, guid: 65eae086ad3aebf4bb13d040ff9b5e54, type: 3}
+  mouseRMB: {fileID: 21300000, guid: 325a2bd593c6802478f030195463384a, type: 3}
+  ringBack: {fileID: 21300000, guid: 78f9c5c7054fa7f4b980fb51fac8c344, type: 3}
+  ringFill: {fileID: 21300000, guid: b830b24c8bfba4c40a33780739aeb8f2, type: 3}
+  plus: {fileID: 21300000, guid: 12c36c088d0855e45855d588952225d2, type: 3}
+  pip: {fileID: 21300000, guid: e42001d19c999c04786563f0f89bf7c8, type: 3}
+  arrow: {fileID: 21300000, guid: 58d34cd795d10af4590bb60d58d1874d, type: 3}
+  pixelScale: 4
+  tint: {r: 1, g: 1, b: 1, a: 1}
+  accent: {r: 1, g: 1, b: 1, a: 1}
+  pipOffColor: {r: 0.35, g: 0.35, b: 0.35, a: 1}
+  fadeSpeed: 6
+  drawBehindMenus: 1
 --- !u!1 &1639809231099772428
 GameObject:
   m_ObjectHideFlags: 0
