@@ -171,7 +171,72 @@ MonoBehaviour:
   clips: []
   output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
   volume: 0.8
+  delay: 0
+  layerClips: []
+  layerVolume: 0.6
+  layerChance: 1
+  layerDelay: 0
   pitchSemitones: 0
+  volumeDb: 2
+  maxInstances: 4
+  spatialBlend: 0
+  ignorePause: 0
+--- !u!1 &534068002886263489
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8580098077174625287}
+  - component: {fileID: 6077024806654159718}
+  m_Layer: 0
+  m_Name: SFX_SwordHeavy
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8580098077174625287
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 534068002886263489}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2719957079617164291}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6077024806654159718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 534068002886263489}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf6c8b3cbe4c69f4996c46cfee8091ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SFXPlayer
+  clips:
+  - {fileID: 8300000, guid: b88f2bfce503d7446b227e68ebe4c841, type: 3}
+  - {fileID: 8300000, guid: a02b0fec58cdebd448383cc178d248ae, type: 3}
+  - {fileID: 8300000, guid: d195e04f6e0c85848ac81bfd0a523ec2, type: 3}
+  output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
+  volume: 0.9
+  delay: 0.08
+  layerClips: []
+  layerVolume: 0.6
+  layerChance: 1
+  layerDelay: 0
+  pitchSemitones: 4
   volumeDb: 2
   maxInstances: 4
   spatialBlend: 0
@@ -640,6 +705,64 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &1771358429496023128
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1274182236251013820}
+  - component: {fileID: 285591572999154683}
+  m_Layer: 0
+  m_Name: SFX_SwordBlockIn
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1274182236251013820
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1771358429496023128}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2719957079617164291}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &285591572999154683
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1771358429496023128}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf6c8b3cbe4c69f4996c46cfee8091ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SFXPlayer
+  clips:
+  - {fileID: 8300000, guid: ebbffb45002611e49ae6de68de6cb289, type: 3}
+  output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
+  volume: 0.6
+  delay: 0
+  layerClips: []
+  layerVolume: 0.9
+  layerChance: 1
+  layerDelay: 0
+  pitchSemitones: 3
+  volumeDb: 2
+  maxInstances: 4
+  spatialBlend: 0
+  ignorePause: 0
 --- !u!1 &2571909753974263167
 GameObject:
   m_ObjectHideFlags: 0
@@ -770,6 +893,66 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &2978547705706971240
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7935357110251375702}
+  - component: {fileID: 5213211682779017980}
+  m_Layer: 0
+  m_Name: SFX_SwordBlock
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7935357110251375702
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2978547705706971240}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2719957079617164291}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &5213211682779017980
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2978547705706971240}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf6c8b3cbe4c69f4996c46cfee8091ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SFXPlayer
+  clips:
+  - {fileID: 8300000, guid: 72f6741ff4086e54892a50642717b0a9, type: 3}
+  - {fileID: 8300000, guid: 6e1a48a273f5a0d41b7f378f5f55c86e, type: 3}
+  - {fileID: 8300000, guid: e63a717c5b197d142908bb46245e2698, type: 3}
+  output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
+  volume: 0.8
+  delay: 0
+  layerClips: []
+  layerVolume: 0.6
+  layerChance: 1
+  layerDelay: 0
+  pitchSemitones: 3
+  volumeDb: 2
+  maxInstances: 4
+  spatialBlend: 0
+  ignorePause: 0
 --- !u!1 &3060615969986102087
 GameObject:
   m_ObjectHideFlags: 0
@@ -1082,15 +1265,46 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 62dd16a0e7e069347ba4f96682f3f2b7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerAudio
-  footsteps: []
-  jump: []
+  footsteps:
+  - {fileID: 8300000, guid: 97112afe3de2ece4bade50ab409a4da1, type: 3}
+  - {fileID: 8300000, guid: 576997ebf5e05434bae6ef746a354f86, type: 3}
+  - {fileID: 8300000, guid: 0516c933296aada439c15396ba2edb9a, type: 3}
+  - {fileID: 8300000, guid: 4f744807789f9384981d4e56d78e3ca1, type: 3}
+  - {fileID: 8300000, guid: dbcf1c13cd0890540aad3e37a88eaef0, type: 3}
+  - {fileID: 8300000, guid: b540864aaf43ba24c92338b94ff27188, type: 3}
+  - {fileID: 8300000, guid: 51107771e6dbd6543a0d19dce47f17bf, type: 3}
+  jump:
+  - {fileID: 8300000, guid: f1f11bc4d763b614599e0f31e533b8df, type: 3}
+  - {fileID: 8300000, guid: bb9961080a34ad24fa6b105532a3df99, type: 3}
   doubleJump: []
-  land: []
-  hurt: []
-  fall: []
+  land:
+  - {fileID: 8300000, guid: 47c43c9a8566d4d4d86a78f733d95a77, type: 3}
+  - {fileID: 8300000, guid: b07b69d26b9894f438856706b68bd5b2, type: 3}
+  hurt:
+  - {fileID: 8300000, guid: 3865d243e17cd9c45997185b212f42ea, type: 3}
+  - {fileID: 8300000, guid: f20b0a23bdd96a4438da527f61d877ed, type: 3}
+  - {fileID: 8300000, guid: df3c7529243a0a1498c490814f592def, type: 3}
+  - {fileID: 8300000, guid: 75cf14bba7942294faaac17e138bd76c, type: 3}
+  - {fileID: 8300000, guid: f651b781c74a45145a7b5d1945d76590, type: 3}
+  fall:
+  - {fileID: 8300000, guid: 9979382e5aa0a424f83b83f1f7b364d1, type: 3}
+  glitch:
+  - {fileID: 8300000, guid: fe544441ebef0724d836f850e0baf737, type: 3}
+  - {fileID: 8300000, guid: 34ee22fe8fc2df743a4a45394ea8edbb, type: 3}
+  - {fileID: 8300000, guid: 7eff130a6cc1c3f418ec55b41b4d216a, type: 3}
+  - {fileID: 8300000, guid: 34842ac3a4580ea45aa9fc8419e4d3f6, type: 3}
+  - {fileID: 8300000, guid: 148b6156e2b14b9408becc1e90e37f3a, type: 3}
+  - {fileID: 8300000, guid: 191de22a1ffa0c949ac109730f594e3c, type: 3}
+  glitchChance: 0.12
+  footstepGlitchChance: 0.04
+  hurtGlitchChance: 1
+  glitchReplaces: 0
+  glitchVolume: 0.25
+  glitchMaxDelay: 0.06
+  glitchCooldown: 0.6
   output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
-  volume: 0.7
-  footstepVolume: 0.5
+  volume: 0.5
+  footstepVolume: 0.3
   noColor:
     stride: 2
     pitch: 1
@@ -1104,10 +1318,147 @@ MonoBehaviour:
     pitch: 0.85
     volume: 1.15
   yellow:
-    stride: 1.6
+    stride: 1.85
     pitch: 1.12
     volume: 0.85
   minSpeed: 0.8
+  fallMinAirTime: 0.8
+  fallMinSpeed: 5
+  fallVolume: 0.8
+  fallFadeOut: 0.12
+  loopFall: 0
+  minAirTimeForLanding: 0.25
+  fullLandingAirTime: 0.8
+  softLandingVolume: 0.45
+--- !u!1 &3372185694122717129
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8280866862677096134}
+  - component: {fileID: 6438963127937884432}
+  m_Layer: 0
+  m_Name: SFX_SwordChargeLoop
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8280866862677096134
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3372185694122717129}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2719957079617164291}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!82 &6438963127937884432
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3372185694122717129}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: 6c8175e22a0b0344aa45744622fda7ec, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 0.7
+  m_Pitch: 1
+  Loop: 1
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
 --- !u!1 &3392126887241251215
 GameObject:
   m_ObjectHideFlags: 0
@@ -1118,6 +1469,8 @@ GameObject:
   m_Component:
   - component: {fileID: 8947366205828291918}
   - component: {fileID: 6723127137517482}
+  - component: {fileID: 909107974375820484}
+  - component: {fileID: 3241312076172201223}
   m_Layer: 0
   m_Name: Sword
   m_TagString: Untagged
@@ -1139,6 +1492,7 @@ Transform:
   m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 8288065643084783632}
+  - {fileID: 2719957079617164291}
   m_Father: {fileID: 1791573961830354071}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &6723127137517482
@@ -1166,7 +1520,19 @@ MonoBehaviour:
       m_Calls: []
   onHit:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 534123063600264795}
+        m_TargetAssemblyTypeName: SFXPlayer, Assembly-CSharp
+        m_MethodName: Play
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   animator: {fileID: 6868713094829654200}
   holdThreshold: 0.25
   onChargeStart:
@@ -1223,16 +1589,99 @@ MonoBehaviour:
   thrustDistance: 0.35
   onSlash:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 909107974375820484}
+        m_TargetAssemblyTypeName: SwordSlashSFX, Assembly-CSharp
+        m_MethodName: OnSlash
+        m_Mode: 0
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   onBlockStart:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 285591572999154683}
+        m_TargetAssemblyTypeName: SFXPlayer, Assembly-CSharp
+        m_MethodName: Play
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   onBlockEnd:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 2415714985107999786}
+        m_TargetAssemblyTypeName: SFXPlayer, Assembly-CSharp
+        m_MethodName: Play
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   onDashStrike:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 7040708938929772721}
+        m_TargetAssemblyTypeName: SFXPlayer, Assembly-CSharp
+        m_MethodName: Play
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+--- !u!114 &909107974375820484
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3392126887241251215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d36ab769ebd3b5b4daec02fc27897359, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SwordSlashSFX
+  normalSlash: {fileID: 3726738773857534297}
+  heavySlash: {fileID: 6077024806654159718}
+--- !u!114 &3241312076172201223
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3392126887241251215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30dd03a1aebf035489af52e3ae111b5e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponChargeAudio
+  weapon: {fileID: 0}
+  loopSource: {fileID: 6438963127937884432}
+  minPitch: 0.8
+  maxPitch: 1.6
+  minVolume: 0.4
+  maxVolume: 1
+  oneShotSource: {fileID: 6438963127937884432}
+  readyClip: {fileID: 0}
+  cancelClip: {fileID: 0}
 --- !u!1 &3590643285311585583
 GameObject:
   m_ObjectHideFlags: 0
@@ -1323,6 +1772,71 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &3737160676663578254
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7829133845356349225}
+  - component: {fileID: 534123063600264795}
+  m_Layer: 0
+  m_Name: SFX_SwordHit
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7829133845356349225
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3737160676663578254}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2719957079617164291}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &534123063600264795
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3737160676663578254}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf6c8b3cbe4c69f4996c46cfee8091ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SFXPlayer
+  clips:
+  - {fileID: 8300000, guid: fdea4f8c677477946b3503b78d194cae, type: 3}
+  - {fileID: 8300000, guid: 8c060ef6f93203c449fa84642dca188b, type: 3}
+  - {fileID: 8300000, guid: dcd4c54a0aeb03a4b9505a796ada5052, type: 3}
+  - {fileID: 8300000, guid: 82d3d761bfa68624c9a9b2c65b9dce24, type: 3}
+  - {fileID: 8300000, guid: 20115de61d923c54abe3e3865858953c, type: 3}
+  output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
+  volume: 0.6
+  delay: 0
+  layerClips:
+  - {fileID: 8300000, guid: a6f62f829a05a6c499d9cbf6a9a9f202, type: 3}
+  - {fileID: 8300000, guid: 759c39c37fd2e054f903a0b4a59db072, type: 3}
+  - {fileID: 8300000, guid: 8d1f88db10566064fab8fd42d467a9be, type: 3}
+  layerVolume: 0.9
+  layerChance: 1
+  layerDelay: 0.02
+  pitchSemitones: 3
+  volumeDb: 2
+  maxInstances: 4
+  spatialBlend: 0
+  ignorePause: 0
 --- !u!1 &3740128520887699621
 GameObject:
   m_ObjectHideFlags: 0
@@ -1638,7 +2152,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4952086302151195928}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.019520862, y: -0.84166694, z: 0.030494839, w: 0.53878176}
+  m_LocalRotation: {x: 0.0022432413, y: -0.99759686, z: 0.057084408, w: 0.03920245}
   m_LocalPosition: {x: 0, y: 1.3699989, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -1913,6 +2427,11 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 1c584c58f67a17a4ca2c1a8edcf54972, type: 3}
   output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
   volume: 0.4
+  delay: 0
+  layerClips: []
+  layerVolume: 0.6
+  layerChance: 1
+  layerDelay: 0
   pitchSemitones: 3
   volumeDb: 2
   maxInstances: 4
@@ -1965,6 +2484,11 @@ MonoBehaviour:
   clips: []
   output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
   volume: 0.8
+  delay: 0
+  layerClips: []
+  layerVolume: 0.6
+  layerChance: 1
+  layerDelay: 0
   pitchSemitones: 3
   volumeDb: 2
   maxInstances: 4
@@ -2154,6 +2678,64 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &5473195891143353974
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3264425010311847235}
+  - component: {fileID: 2415714985107999786}
+  m_Layer: 0
+  m_Name: SFX_SwordBlockOut
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3264425010311847235
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5473195891143353974}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2719957079617164291}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2415714985107999786
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5473195891143353974}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf6c8b3cbe4c69f4996c46cfee8091ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SFXPlayer
+  clips:
+  - {fileID: 8300000, guid: a6d67cadd9f1bd24ca956abe8f993502, type: 3}
+  output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
+  volume: 0.6
+  delay: 0
+  layerClips: []
+  layerVolume: 0.9
+  layerChance: 1
+  layerDelay: 0
+  pitchSemitones: 3
+  volumeDb: 2
+  maxInstances: 4
+  spatialBlend: 0
+  ignorePause: 0
 --- !u!1 &5668444245662235900
 GameObject:
   m_ObjectHideFlags: 0
@@ -2651,7 +3233,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6436263297089306113}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.019520862, y: -0.84166694, z: 0.030494839, w: 0.53878176}
+  m_LocalRotation: {x: 0.0571107, y: 0.024834549, z: -0.0014210783, w: 0.99805796}
   m_LocalPosition: {x: 0, y: 1.3699989, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -2729,7 +3311,7 @@ MonoBehaviour:
   ReferenceFrame: 0
   RecenterTarget: 0
   PanAxis:
-    Value: -114.75042
+    Value: 2.850779
     Center: 0
     Range: {x: -180, y: 180}
     Wrap: 1
@@ -2739,7 +3321,7 @@ MonoBehaviour:
       Time: 2
     Restrictions: 0
   TiltAxis:
-    Value: 4.150007
+    Value: 6.549996
     Center: 0
     Range: {x: -70, y: 70}
     Wrap: 0
@@ -2852,6 +3434,11 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 3651b623c3af5034fb9e8feefed02fc1, type: 3}
   output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
   volume: 0.2
+  delay: 0
+  layerClips: []
+  layerVolume: 0.6
+  layerChance: 1
+  layerDelay: 0
   pitchSemitones: 3
   volumeDb: 2
   maxInstances: 4
@@ -3116,6 +3703,11 @@ MonoBehaviour:
   clips: []
   output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
   volume: 0.8
+  delay: 0
+  layerClips: []
+  layerVolume: 0.6
+  layerChance: 1
+  layerDelay: 0
   pitchSemitones: 0.5
   volumeDb: 2
   maxInstances: 4
@@ -3200,6 +3792,11 @@ MonoBehaviour:
   clips: []
   output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
   volume: 0.8
+  delay: 0
+  layerClips: []
+  layerVolume: 0.6
+  layerChance: 1
+  layerDelay: 0
   pitchSemitones: 0.5
   volumeDb: 2
   maxInstances: 4
@@ -3432,6 +4029,11 @@ MonoBehaviour:
   clips: []
   output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
   volume: 0.8
+  delay: 0
+  layerClips: []
+  layerVolume: 0.6
+  layerChance: 1
+  layerDelay: 0
   pitchSemitones: 3
   volumeDb: 2
   maxInstances: 4
@@ -3989,6 +4591,71 @@ MonoBehaviour:
   clips: []
   output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
   volume: 0.8
+  delay: 0
+  layerClips: []
+  layerVolume: 0.6
+  layerChance: 1
+  layerDelay: 0
+  pitchSemitones: 3
+  volumeDb: 2
+  maxInstances: 4
+  spatialBlend: 0
+  ignorePause: 0
+--- !u!1 &8528238277154977156
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8085207456743377288}
+  - component: {fileID: 3726738773857534297}
+  m_Layer: 0
+  m_Name: SFX_SwordSlash
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8085207456743377288
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8528238277154977156}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2719957079617164291}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &3726738773857534297
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8528238277154977156}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf6c8b3cbe4c69f4996c46cfee8091ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SFXPlayer
+  clips:
+  - {fileID: 8300000, guid: b88f2bfce503d7446b227e68ebe4c841, type: 3}
+  - {fileID: 8300000, guid: a02b0fec58cdebd448383cc178d248ae, type: 3}
+  - {fileID: 8300000, guid: d195e04f6e0c85848ac81bfd0a523ec2, type: 3}
+  output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
+  volume: 0.7
+  delay: 0
+  layerClips: []
+  layerVolume: 0.6
+  layerChance: 1
+  layerDelay: 0
   pitchSemitones: 3
   volumeDb: 2
   maxInstances: 4
@@ -4027,6 +4694,106 @@ Transform:
   - {fileID: 1654181350365982770}
   m_Father: {fileID: 842742362925838115}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8647703305344693524
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2719957079617164291}
+  m_Layer: 0
+  m_Name: SFX
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2719957079617164291
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8647703305344693524}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8085207456743377288}
+  - {fileID: 8580098077174625287}
+  - {fileID: 7935357110251375702}
+  - {fileID: 3751277688691587868}
+  - {fileID: 7829133845356349225}
+  - {fileID: 1274182236251013820}
+  - {fileID: 3264425010311847235}
+  - {fileID: 8280866862677096134}
+  m_Father: {fileID: 8947366205828291918}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8729299715022530592
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3751277688691587868}
+  - component: {fileID: 7040708938929772721}
+  m_Layer: 0
+  m_Name: SFX_SwordDash
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3751277688691587868
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8729299715022530592}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2719957079617164291}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7040708938929772721
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8729299715022530592}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf6c8b3cbe4c69f4996c46cfee8091ab, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SFXPlayer
+  clips:
+  - {fileID: 8300000, guid: b7e8a7f616ae33f469d8a8c7fa688177, type: 3}
+  output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
+  volume: 0.8
+  delay: 0
+  layerClips:
+  - {fileID: 8300000, guid: a6f62f829a05a6c499d9cbf6a9a9f202, type: 3}
+  - {fileID: 8300000, guid: 759c39c37fd2e054f903a0b4a59db072, type: 3}
+  - {fileID: 8300000, guid: 8d1f88db10566064fab8fd42d467a9be, type: 3}
+  layerVolume: 0.3
+  layerChance: 1
+  layerDelay: 0.05
+  pitchSemitones: 3
+  volumeDb: 2
+  maxInstances: 4
+  spatialBlend: 0
+  ignorePause: 0
 --- !u!1 &8959837903296794791
 GameObject:
   m_ObjectHideFlags: 0
@@ -4074,6 +4841,11 @@ MonoBehaviour:
   clips: []
   output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
   volume: 0.8
+  delay: 0
+  layerClips: []
+  layerVolume: 0.6
+  layerChance: 1
+  layerDelay: 0
   pitchSemitones: 3
   volumeDb: 2
   maxInstances: 4

@@ -6,7 +6,7 @@ using UnityEngine.Audio;
 //   1. Abrir la rueda  → "Wheel Open" + filtro low-pass a todo (el mundo "a segundo plano")
 //      · pasar por un color → "Wheel Hover" (tic)
 //   2. Cerrar la rueda → "Wheel Close" + se quita el low-pass
-//   3. Transformar     → "Shift Common" (whoosh) + la cola del color (azul/rojo/amarillo)
+//   3. Transformar     → "Shift Common" (whoosh, al momento) + la cola del color con SU retraso (v2: uno por color)
 //   · Cooldown: R durante el cooldown → "Denied" (error sordo) · al acabar → "Ready" (tic suave)
 // Montaje: _GameManagers → hijo "ColorShiftAudio" → este script → clips + Output = grupo SFX (o UI).
 // En nodos:  onWheelOpened ─► Play(open) + cutoff → 1200 Hz · onModeChanged(color) ─► Play(común) + Play(cola[color])
@@ -30,8 +30,11 @@ public class ColorShiftAudio : MonoBehaviour
     [Header("Mezcla")]
     public AudioMixerGroup output;
     [Range(0f, 1f)] public float volume = 0.8f;
-    [Tooltip("Retraso de la cola del color respecto al whoosh (s)")]
-    public float tailDelay = 0.05f;
+    [Header("Retraso de cada cola respecto al whoosh común (s)")]
+    [Tooltip("El whoosh común suena al momento; la cola azul espera esto")]
+    public float blueTailDelay = 0.05f;
+    public float redTailDelay = 0.05f;
+    public float yellowTailDelay = 0.05f;
 
     [Header("Low-pass con la rueda abierta (SDD)")]
     public bool useLowPass = true;
@@ -40,16 +43,20 @@ public class ColorShiftAudio : MonoBehaviour
     public float lowPassFadeTime = 0.12f;
 
     AudioVoices voices;
-    AudioSource tailSource;
+    AudioSource[] tailSources = new AudioSource[2];   // 2: un cambio rápido no corta la cola anterior
+    int nextTail;
     AudioLowPassFilter lowPass;
     bool wheelOpenNow;
 
     void Start()
     {
         voices = new AudioVoices(gameObject, 4, output);
-        tailSource = gameObject.AddComponent<AudioSource>();
-        tailSource.playOnAwake = false;
-        tailSource.outputAudioMixerGroup = output;
+        for (int i = 0; i < tailSources.Length; i++)
+        {
+            tailSources[i] = gameObject.AddComponent<AudioSource>();
+            tailSources[i].playOnAwake = false;
+            tailSources[i].outputAudioMixerGroup = output;
+        }
 
         ModeManager mm = ModeManager.Instance;
         if (mm != null)
@@ -83,11 +90,20 @@ public class ColorShiftAudio : MonoBehaviour
     void OnModeChanged(ColorMode mode)
     {
         voices.Play(shiftCommon, volume, 0.5f);
-        AudioClip tail = mode == ColorMode.Blue ? shiftBlue : mode == ColorMode.Red ? shiftRed : mode == ColorMode.Yellow ? shiftYellow : null;
+        AudioClip tail; float delay;
+        switch (mode)
+        {
+            case ColorMode.Blue: tail = shiftBlue; delay = blueTailDelay; break;
+            case ColorMode.Red: tail = shiftRed; delay = redTailDelay; break;
+            case ColorMode.Yellow: tail = shiftYellow; delay = yellowTailDelay; break;
+            default: return;
+        }
         if (tail == null) return;
-        tailSource.clip = tail;
-        tailSource.volume = volume;
-        tailSource.PlayDelayed(tailDelay);
+        AudioSource src = tailSources[nextTail];
+        nextTail = (nextTail + 1) % tailSources.Length;
+        src.clip = tail;
+        src.volume = volume;
+        src.PlayDelayed(Mathf.Max(0f, delay));   // el retraso va en tiempo de audio: no le afecta la cámara lenta
     }
 
     void Update()

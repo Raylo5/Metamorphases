@@ -23842,6 +23842,68 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1139100525257402236, guid: a4127ab956ff01841b8e7b407706ebaf, type: 3}
   m_PrefabInstance: {fileID: 400011326}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &402108056
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 402108057}
+  - component: {fileID: 402108058}
+  m_Layer: 0
+  m_Name: Amb_Texture
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &402108057
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 402108056}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2090394056}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &402108058
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 402108056}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 89d8f5cfa5bf6b14382dc69ece7b1dd9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RandomAmbientSounds
+  clips:
+  - {fileID: 8300000, guid: 1aac8a69249eead4ca8da8dee4b75561, type: 3}
+  - {fileID: 8300000, guid: 59c28b4a45b3dd9459aac66bf7cf6121, type: 3}
+  - {fileID: 8300000, guid: b399ac1ec20a38740bb27bb68eaf06db, type: 3}
+  output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
+  volume: 0.35
+  pitchSemitones: 2
+  volumeDb: 3
+  minInterval: 18
+  maxInterval: 32
+  playOnStart: 1
+  spatialBlend: 1
+  minDistance: 6
+  maxDistance: 18
+  heightRange: 4
+  requireMode: 0
+  mode: 2
+  onlyInsideTrigger: 0
 --- !u!1001 &403790533
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -40232,18 +40294,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5de00d2d81fc0814191528ddb2d423db, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ColorShiftAudio
-  wheelOpen: {fileID: 0}
-  wheelClose: {fileID: 0}
-  wheelHover: []
-  shiftCommon: {fileID: 0}
-  shiftBlue: {fileID: 0}
-  shiftRed: {fileID: 0}
-  shiftYellow: {fileID: 0}
+  wheelOpen: {fileID: 8300000, guid: e13fa40dfb4794a4285b1528e50015a6, type: 3}
+  wheelClose: {fileID: 8300000, guid: 041789482305a3043b76fa42d3348165, type: 3}
+  wheelHover:
+  - {fileID: 8300000, guid: bf9b06824ed22324a92212ca68a2efc8, type: 3}
+  - {fileID: 8300000, guid: fcb8592ceadff994ea7a526b4b0b1d10, type: 3}
+  - {fileID: 8300000, guid: 9475426f7e5f6534e8ab11b2bb19557c, type: 3}
+  shiftCommon: {fileID: 8300000, guid: f0d604be8aabc82439d8b034a009ce14, type: 3}
+  shiftBlue: {fileID: 8300000, guid: 0c32ac7f17d60aa4392b9f47d1ea84cd, type: 3}
+  shiftRed: {fileID: 8300000, guid: 23454d19652ec954bb5759b0c6ba193f, type: 3}
+  shiftYellow: {fileID: 8300000, guid: 36c6e850057bff7429d75f65335a7175, type: 3}
   denied: {fileID: 0}
   ready: {fileID: 0}
   output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
-  volume: 0.8
-  tailDelay: 0.05
+  volume: 0.6
+  blueTailDelay: 0.15
+  redTailDelay: 0.1
+  yellowTailDelay: 0.05
   useLowPass: 1
   lowPassCutoff: 1200
   lowPassFadeTime: 0.12
@@ -51099,19 +51166,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5939583847360680605, guid: 01c9c8004c4e36140914e2fc3d0bb85a, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 0.53878176
+      value: 0.03920245
       objectReference: {fileID: 0}
     - target: {fileID: 5939583847360680605, guid: 01c9c8004c4e36140914e2fc3d0bb85a, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.019520862
+      value: 0.0022432413
       objectReference: {fileID: 0}
     - target: {fileID: 5939583847360680605, guid: 01c9c8004c4e36140914e2fc3d0bb85a, type: 3}
       propertyPath: m_LocalRotation.y
-      value: -0.84166694
+      value: -0.99759686
       objectReference: {fileID: 0}
     - target: {fileID: 5939583847360680605, guid: 01c9c8004c4e36140914e2fc3d0bb85a, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0.030494839
+      value: 0.057084408
       objectReference: {fileID: 0}
     - target: {fileID: 6017791986863973434, guid: 01c9c8004c4e36140914e2fc3d0bb85a, type: 3}
       propertyPath: m_Name
@@ -105700,7 +105767,7 @@ MonoBehaviour:
   flySpeed: 10
   fastMultiplier: 3
   enabledInBuild: 0
-  skipIntroOnStart: 0
+  skipIntroOnStart: 1
   warpToFirstOnSkip: 1
 --- !u!4 &1732757629 stripped
 Transform:
@@ -127537,7 +127604,8 @@ Transform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 402108057}
   m_Father: {fileID: 1732757629}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &2090394057
@@ -127552,13 +127620,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e3739f077da2f584e9a768310881ac71, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MusicLayers
-  baseLayer: {fileID: 0}
-  blueLayer: {fileID: 0}
-  redLayer: {fileID: 0}
-  yellowLayer: {fileID: 0}
+  baseLayer: {fileID: 8300000, guid: 4e8add4af2c6f294f949a88df08ce66f, type: 3}
+  blueLayer: {fileID: 8300000, guid: af82f3cd618c7fe4ea0ad7f5faa24469, type: 3}
+  redLayer: {fileID: 8300000, guid: f34362e8188379e40a263e934c102644, type: 3}
+  yellowLayer: {fileID: 8300000, guid: 1433e8c6e0b43ce47bdf21bba8f963ca, type: 3}
   output: {fileID: -5003910939730482089, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
-  volume: 0.4
-  baseVolume: 1
+  volume: 0.8
+  baseVolume: 0.5
   inactiveLayerVolume: 0
   fadeTime: 1.5
   requireUnlock: 0
