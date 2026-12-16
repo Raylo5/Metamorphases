@@ -21,7 +21,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: M_LaserRim
-  m_Shader: {fileID: 4800000, guid: 1d7bc3cf36d0f5c489b976abf49a6df4, type: 3}
+  m_Shader: {fileID: 4800000, guid: 21282eb071aec0548a286b070b0db699, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
