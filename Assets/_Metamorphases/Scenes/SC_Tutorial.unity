@@ -58470,6 +58470,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8318867788588449330, guid: bf574f1f8179fc148a5e2483739b4959, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1732757625}
+    - targetCorrespondingSourceObject: {fileID: 8318867788588449330, guid: bf574f1f8179fc148a5e2483739b4959, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1732757630}
   m_SourcePrefab: {fileID: 100100000, guid: bf574f1f8179fc148a5e2483739b4959, type: 3}
 --- !u!1001 &972565644
 PrefabInstance:
@@ -105252,6 +105255,58 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 5800078986642604312, guid: bf574f1f8179fc148a5e2483739b4959, type: 3}
   m_PrefabInstance: {fileID: 972559467}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1732757630
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1732757620}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0df9ea1aef3cddd47ab1bd037b7fa3a8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ColorWave
+  origin: {fileID: 0}
+  heightOffset: 0.8
+  duration: 0.8
+  maxRadius: 0
+  slowFirstReveal: 1
+  firstRevealDuration: 3
+  firstRevealRingBrightness: 3
+  edgeSoftness: 1.5
+  ringWidth: 0.6
+  ringBrightness: 1.5
+  radiusCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 3
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  onWaveStarted:
+    m_PersistentCalls:
+      m_Calls: []
+  onWaveFinished:
+    m_PersistentCalls:
+      m_Calls: []
 --- !u!1001 &1734605735
 PrefabInstance:
   m_ObjectHideFlags: 0
