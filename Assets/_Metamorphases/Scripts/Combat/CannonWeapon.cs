@@ -291,7 +291,9 @@ public class CannonWeapon : WeaponBase
         for (int i = 0; i < n; i++)
         {
             Color c = i < lit ? heatOnColor : heatOffColors[i];
-            if (Overheated) c = blinkOn ? overheatBlinkColor : heatOnColor;
+            // (16/12) Sobrecalentado: parpadean solo los que siguen encendidos, y se van apagando de arriba
+            // abajo mientras se enfría (el calor baja a "Overheat Cool Rate"): vacío = vuelves a disparar
+            if (Overheated && i < lit) c = blinkOn ? overheatBlinkColor : heatOnColor;
             Renderer r = heatSquares[i];
             r.GetPropertyBlock(mpb);
             mpb.SetColor(BaseColorId, c);
