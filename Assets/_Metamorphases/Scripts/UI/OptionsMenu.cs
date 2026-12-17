@@ -1,21 +1,22 @@
+using System.Collections;
 using UnityEngine;
 using UnityEngine.Audio;
 using UnityEngine.UI;
+using UnityEngine.SceneManagement;
 using Unity.Cinemachine;
 
-// T052 (16/12) · OPCIONES: volumen de música, sonidos (y voz/UI opcionales) y sensibilidad del ratón.
-// Los valores se GUARDAN (PlayerPrefs) y se aplican solos al empezar cualquier escena que tenga este script,
-// aunque no se abra el menú. Sirve para el panel de Opciones de la pausa y para el del menú principal.
+// T052 (16/12 · v2 17/12) · OPCIONES: volumen de música, sonidos (y voz/UI opcionales) y sensibilidad del ratón.
+// Los valores se GUARDAN (PlayerPrefs) y son los mismos en el menú principal y en la pausa.
+// v2: funciona aunque el panel empiece DESACTIVADO (que es lo normal):
+//     · al cargar cualquier escena se aplican solos los valores guardados (busca este script aunque esté oculto)
+//     · cada vez que se abre el panel, los sliders leen lo guardado (si lo cambiaste en otra escena, se ve)
 //
-// Montaje:
-//   1. AudioMixer AM_Main: en cada grupo (Music, SFX, Voice, UI) → clic derecho en "Volume" del Inspector
-//      → "Expose 'Volume' to script". Arriba a la derecha de la ventana Audio Mixer → "Exposed Parameters"
-//      → renómbralos: MusicVol, SFXVol, VoiceVol, UIVol.
-//   2. En el panel de Opciones: Sliders (Min 0, Max 1) para Música, Sonidos y Sensibilidad.
-//   3. En el panel (o el Canvas): Add Component → OptionsMenu → Mixer = AM_Main → arrastra los sliders.
-//      Los sliders se configuran solos (rango y valor guardado).
-// En nodos:  Start ─► leer guardado ─► slider.value ─► Aplicar
-//            slider cambia ─► mixer.SetFloat(param, dB) / gain de la cámara × sensibilidad ─► guardar
+// Montaje (igual en las dos escenas, o una vez en el prefab OptionsPanel):
+//   En la raíz del panel de Opciones → Add Component → OptionsMenu → Mixer = AM_Main → arrastra los sliders.
+//   Los sliders se configuran solos (rango y valor guardado). Solo UN OptionsMenu por escena.
+// En nodos:  [escena cargada] ─► buscar OptionsMenu (también ocultos) ─► Aplicar lo guardado (mixer + cámara)
+//            [panel se abre] ─► leer guardado ─► slider.value (sin disparar eventos)
+//            [slider cambia] ─► mixer.SetFloat(param, dB) / gain de la cámara × sensibilidad ─► guardar
 public class OptionsMenu : MonoBehaviour
 {
     [Header("Audio")]
@@ -48,33 +49,92 @@ public class OptionsMenu : MonoBehaviour
 
     CinemachineInputAxisController cam;
     float[] baseGains;
+    bool hooked;
 
-    void Start()
+    float Music => PlayerPrefs.GetFloat(KMusic, defaultMusic);
+    float Sfx => PlayerPrefs.GetFloat(KSfx, defaultSfx);
+    float Voice => PlayerPrefs.GetFloat(KVoice, defaultVoice);
+    float Ui => PlayerPrefs.GetFloat(KUi, uiSlider == null ? Sfx : defaultUi);
+    float Sens => PlayerPrefs.GetFloat(KSens, defaultSensitivity);
+
+    // ---------- Aplicar al cargar cada escena (aunque el panel esté oculto) ----------
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Boot()
     {
-        Setup(musicSlider, 0f, 1f, PlayerPrefs.GetFloat(KMusic, defaultMusic), v => SetVolume(musicParam, KMusic, v));
-        Setup(sfxSlider, 0f, 1f, PlayerPrefs.GetFloat(KSfx, defaultSfx), v =>
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        SpawnApplier();   // la primera escena ya está cargada cuando llega aquí
+    }
+
+    static void OnSceneLoaded(Scene s, LoadSceneMode m) => SpawnApplier();
+
+    static void SpawnApplier()
+    {
+        var go = new GameObject("[OptionsApplier]");
+        go.hideFlags = HideFlags.HideInHierarchy;
+        go.AddComponent<Applier>();
+    }
+
+    // Espera un frame (el AudioMixer ignora SetFloat si se llama demasiado pronto) y aplica
+    class Applier : MonoBehaviour
+    {
+        IEnumerator Start()
+        {
+            yield return null;
+            foreach (var o in FindObjectsByType<OptionsMenu>(FindObjectsInactive.Include))
+                o.ApplySaved();
+            Destroy(gameObject);
+        }
+    }
+
+    // ---------- Panel ----------
+
+    void OnEnable()
+    {
+        Hook();
+        SyncSliders();
+    }
+
+    void Hook()
+    {
+        if (hooked) return;
+        hooked = true;
+        Prepare(musicSlider, 0f, 1f, v => SetVolume(musicParam, KMusic, v));
+        Prepare(sfxSlider, 0f, 1f, v =>
         {
             SetVolume(sfxParam, KSfx, v);
             if (uiSlider == null) SetVolume(uiParam, KUi, v);
         });
-        Setup(voiceSlider, 0f, 1f, PlayerPrefs.GetFloat(KVoice, defaultVoice), v => SetVolume(voiceParam, KVoice, v));
-        Setup(uiSlider, 0f, 1f, PlayerPrefs.GetFloat(KUi, defaultUi), v => SetVolume(uiParam, KUi, v));
-        Setup(sensitivitySlider, minSensitivity, maxSensitivity, PlayerPrefs.GetFloat(KSens, defaultSensitivity), SetSensitivity);
-
-        // Aplicar lo guardado aunque falte algún slider (p. ej. en el menú principal sin sensibilidad)
-        SetVolume(musicParam, null, PlayerPrefs.GetFloat(KMusic, defaultMusic));
-        SetVolume(sfxParam, null, PlayerPrefs.GetFloat(KSfx, defaultSfx));
-        SetVolume(voiceParam, null, PlayerPrefs.GetFloat(KVoice, defaultVoice));
-        SetVolume(uiParam, null, PlayerPrefs.GetFloat(KUi, uiSlider == null ? PlayerPrefs.GetFloat(KSfx, defaultSfx) : defaultUi));
-        SetSensitivity(PlayerPrefs.GetFloat(KSens, defaultSensitivity));
+        Prepare(voiceSlider, 0f, 1f, v => SetVolume(voiceParam, KVoice, v));
+        Prepare(uiSlider, 0f, 1f, v => SetVolume(uiParam, KUi, v));
+        Prepare(sensitivitySlider, minSensitivity, maxSensitivity, v => SetSensitivity(v, true));
     }
 
-    void Setup(Slider s, float min, float max, float value, UnityEngine.Events.UnityAction<float> onChange)
+    void Prepare(Slider s, float min, float max, UnityEngine.Events.UnityAction<float> onChange)
     {
         if (s == null) return;
         s.minValue = min; s.maxValue = max; s.wholeNumbers = false;
-        s.SetValueWithoutNotify(Mathf.Clamp(value, min, max));
         s.onValueChanged.AddListener(onChange);
+    }
+
+    void SyncSliders()
+    {
+        if (musicSlider) musicSlider.SetValueWithoutNotify(Music);
+        if (sfxSlider) sfxSlider.SetValueWithoutNotify(Sfx);
+        if (voiceSlider) voiceSlider.SetValueWithoutNotify(Voice);
+        if (uiSlider) uiSlider.SetValueWithoutNotify(Ui);
+        if (sensitivitySlider) sensitivitySlider.SetValueWithoutNotify(Mathf.Clamp(Sens, minSensitivity, maxSensitivity));
+    }
+
+    public void ApplySaved()
+    {
+        SetVolume(musicParam, null, Music);
+        SetVolume(sfxParam, null, Sfx);
+        SetVolume(voiceParam, null, Voice);
+        SetVolume(uiParam, null, Ui);
+        SetSensitivity(Sens, false);
+        SyncSliders();
     }
 
     void SetVolume(string param, string key, float v)
@@ -82,16 +142,16 @@ public class OptionsMenu : MonoBehaviour
         if (key != null) { PlayerPrefs.SetFloat(key, v); PlayerPrefs.Save(); }
         if (mixer == null || string.IsNullOrEmpty(param)) return;
         float db = v <= 0.0001f ? -80f : Mathf.Log10(v) * 20f;   // lineal (0-1) → dB
-        mixer.SetFloat(param, db);   // si el parámetro no está expuesto, no hace nada
+        mixer.SetFloat(param, db);
     }
 
-    void SetSensitivity(float mult)
+    void SetSensitivity(float mult, bool save)
     {
-        PlayerPrefs.SetFloat(KSens, mult); PlayerPrefs.Save();
+        if (save) { PlayerPrefs.SetFloat(KSens, mult); PlayerPrefs.Save(); }
         if (cam == null)
         {
             cam = FindAnyObjectByType<CinemachineInputAxisController>(FindObjectsInactive.Include);
-            if (cam == null) return;
+            if (cam == null) return;   // en el menú principal no hay cámara: solo se guarda
             baseGains = new float[cam.Controllers.Count];
             for (int i = 0; i < baseGains.Length; i++) baseGains[i] = cam.Controllers[i].Input.Gain;
         }
@@ -102,10 +162,11 @@ public class OptionsMenu : MonoBehaviour
     /// Para un botón "Restablecer"
     public void ResetToDefaults()
     {
-        if (musicSlider) musicSlider.value = defaultMusic; else SetVolume(musicParam, KMusic, defaultMusic);
-        if (sfxSlider) sfxSlider.value = defaultSfx; else SetVolume(sfxParam, KSfx, defaultSfx);
-        if (voiceSlider) voiceSlider.value = defaultVoice; else SetVolume(voiceParam, KVoice, defaultVoice);
-        if (uiSlider) uiSlider.value = defaultUi;
-        if (sensitivitySlider) sensitivitySlider.value = defaultSensitivity; else SetSensitivity(defaultSensitivity);
+        SetVolume(musicParam, KMusic, defaultMusic);
+        SetVolume(sfxParam, KSfx, defaultSfx);
+        SetVolume(voiceParam, KVoice, defaultVoice);
+        SetVolume(uiParam, KUi, uiSlider == null ? defaultSfx : defaultUi);
+        SetSensitivity(defaultSensitivity, true);
+        SyncSliders();
     }
 }

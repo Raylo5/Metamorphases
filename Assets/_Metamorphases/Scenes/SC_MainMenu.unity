@@ -1558,8 +1558,8 @@ MonoBehaviour:
     Trujillo\r\n\r\n\r\n<size=120%>CFGS Animaci\xF3n 3D, Juegos y Entornos Interactivos</size>\r\nENTI
     \xB7 AJEI2 \xB7 2026-2027\r\n\r\n\r\n\r\nGracias por jugar. Nos vemos pronto..."
   m_isRightToLeft: 0
-  m_fontAsset: {fileID: 11400000, guid: 8909c3ee2613a2a4ba87375a1645083a, type: 2}
-  m_sharedMaterial: {fileID: 580885810894089603, guid: 8909c3ee2613a2a4ba87375a1645083a, type: 2}
+  m_fontAsset: {fileID: 11400000, guid: 43c19f243bde76b418372f2a06bc2a9a, type: 2}
+  m_sharedMaterial: {fileID: 3752257722483894380, guid: 43c19f243bde76b418372f2a06bc2a9a, type: 2}
   m_fontSharedMaterials: []
   m_fontMaterial: {fileID: 0}
   m_fontMaterials: []
@@ -2919,6 +2919,22 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 577132043164265599, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 577132043164265599, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 577132043164265599, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 577132043164265599, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 921426964383775494, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -2997,6 +3013,22 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 921426964383775494, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1148602002538184662, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1148602002538184662, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1148602002538184662, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1148602002538184662, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+      propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2552349150252218828, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}

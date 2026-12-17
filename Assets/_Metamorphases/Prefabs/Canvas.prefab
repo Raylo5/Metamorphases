@@ -1290,6 +1290,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3280562269828260557}
   - component: {fileID: 7916129848330207110}
+  - component: {fileID: 8574557728856639989}
   m_Layer: 5
   m_Name: PauseMenu
   m_TagString: Untagged
@@ -1344,6 +1345,35 @@ MonoBehaviour:
   onResumed:
     m_PersistentCalls:
       m_Calls: []
+--- !u!114 &8574557728856639989
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4291151384705124955}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3261d5ec7eafaaa47b1d1c1a9391745e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::OptionsMenu
+  mixer: {fileID: 24100000, guid: f61d24340cca2a045a4ce7dbb86c6573, type: 2}
+  musicSlider: {fileID: 5547776708277877584}
+  sfxSlider: {fileID: 6791180653319050041}
+  voiceSlider: {fileID: 0}
+  uiSlider: {fileID: 0}
+  musicParam: MusicVol
+  sfxParam: SFXVol
+  voiceParam: VoiceVol
+  uiParam: UIVol
+  sensitivitySlider: {fileID: 8778822932406837994}
+  minSensitivity: 0.25
+  maxSensitivity: 2.5
+  defaultMusic: 0.8
+  defaultSfx: 0.9
+  defaultVoice: 1
+  defaultUi: 0.9
+  defaultSensitivity: 1
 --- !u!1 &4813839565074549589
 GameObject:
   m_ObjectHideFlags: 0
@@ -2599,6 +2629,22 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 577132043164265599, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 577132043164265599, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 577132043164265599, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 577132043164265599, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 921426964383775494, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5
@@ -2679,6 +2725,22 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1148602002538184662, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1148602002538184662, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1148602002538184662, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1148602002538184662, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2552349150252218828, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -2725,8 +2787,41 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 921426964383775494, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
   m_PrefabInstance: {fileID: 3388139803800428307}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5547776708277877584 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7203717295438586947, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+  m_PrefabInstance: {fileID: 3388139803800428307}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
+--- !u!114 &6791180653319050041 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8158844540673100842, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+  m_PrefabInstance: {fileID: 3388139803800428307}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
 --- !u!1 &6976801305093706864 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5753213154321845091, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
   m_PrefabInstance: {fileID: 3388139803800428307}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8778822932406837994 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 6255979006131928569, guid: d5cf582cccff217478dafeefc4b98d76, type: 3}
+  m_PrefabInstance: {fileID: 3388139803800428307}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
