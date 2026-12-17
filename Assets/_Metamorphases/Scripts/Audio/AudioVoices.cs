@@ -10,7 +10,8 @@ public class AudioVoices
     int next;
     int lastClip = -1;
 
-    public AudioVoices(GameObject owner, int count, AudioMixerGroup output, float spatialBlend = 0f, bool ignorePause = false)
+    /// bypassListenerEffects ✅ = no le afectan los filtros de la cámara (low-pass de la rueda, BitCrusher): sonidos de interfaz
+    public AudioVoices(GameObject owner, int count, AudioMixerGroup output, float spatialBlend = 0f, bool ignorePause = false, bool bypassListenerEffects = false)
     {
         voices = new AudioSource[Mathf.Max(1, count)];
         for (int i = 0; i < voices.Length; i++)
@@ -20,6 +21,7 @@ public class AudioVoices
             s.outputAudioMixerGroup = output;
             s.spatialBlend = spatialBlend;
             s.ignoreListenerPause = ignorePause;
+            s.bypassListenerEffects = bypassListenerEffects;
             voices[i] = s;
         }
     }

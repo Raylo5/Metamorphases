@@ -29,7 +29,19 @@ public class ColorShiftAudio : MonoBehaviour
 
     [Header("Mezcla")]
     public AudioMixerGroup output;
+    [Tooltip("Volumen general (multiplica a todos los de abajo)")]
     [Range(0f, 1f)] public float volume = 0.8f;
+
+    [Header("Volumen de cada sonido (× el general) · v3")]
+    [Range(0f, 1.5f)] public float wheelOpenVolume = 1f;
+    [Range(0f, 1.5f)] public float wheelCloseVolume = 1f;
+    [Range(0f, 1.5f)] public float wheelHoverVolume = 0.6f;
+    [Range(0f, 1.5f)] public float shiftCommonVolume = 1f;
+    [Range(0f, 1.5f)] public float blueTailVolume = 1f;
+    [Range(0f, 1.5f)] public float redTailVolume = 1f;
+    [Range(0f, 1.5f)] public float yellowTailVolume = 1f;
+    [Range(0f, 1.5f)] public float deniedVolume = 1f;
+    [Range(0f, 1.5f)] public float readyVolume = 0.7f;
     [Header("Retraso de cada cola respecto al whoosh común (s)")]
     [Tooltip("El whoosh común suena al momento; la cola azul espera esto")]
     public float blueTailDelay = 0.05f;
@@ -41,8 +53,11 @@ public class ColorShiftAudio : MonoBehaviour
     [Tooltip("Frecuencia de corte con la rueda abierta (Hz). Más bajo = más apagado")]
     public float lowPassCutoff = 1200f;
     public float lowPassFadeTime = 0.12f;
+    [Tooltip("(v3) Los sonidos de la rueda (abrir, cerrar, tic) no pasan por el low-pass ni por el BitCrusher de la cámara: se oyen claros")]
+    public bool wheelSoundsBypassFilter = true;
 
     AudioVoices voices;
+    AudioVoices uiVoices;   // (v3) rueda: sin el low-pass (SDD: el filtro afecta a todo menos a la UI)
     AudioSource[] tailSources = new AudioSource[2];   // 2: un cambio rápido no corta la cola anterior
     int nextTail;
     AudioLowPassFilter lowPass;
@@ -51,6 +66,7 @@ public class ColorShiftAudio : MonoBehaviour
     void Start()
     {
         voices = new AudioVoices(gameObject, 4, output);
+        uiVoices = new AudioVoices(gameObject, 3, output, 0f, false, wheelSoundsBypassFilter);
         for (int i = 0; i < tailSources.Length; i++)
         {
             tailSources[i] = gameObject.AddComponent<AudioSource>();
@@ -62,17 +78,17 @@ public class ColorShiftAudio : MonoBehaviour
         if (mm != null)
         {
             mm.onModeChanged.AddListener(OnModeChanged);
-            mm.onChangeRejected.AddListener(() => voices.Play(denied, volume));
-            mm.onCooldownFinished.AddListener(() => voices.Play(ready, volume * 0.7f));
+            mm.onChangeRejected.AddListener(() => voices.Play(denied, volume * deniedVolume));
+            mm.onCooldownFinished.AddListener(() => voices.Play(ready, volume * readyVolume));
         }
         else Debug.LogWarning("[ColorShiftAudio] No hay ModeManager en la escena.");
 
         ColorWheelUI wheel = FindAnyObjectByType<ColorWheelUI>();
         if (wheel != null)
         {
-            wheel.onWheelOpened.AddListener(() => { wheelOpenNow = true; voices.Play(wheelOpen, volume); });
-            wheel.onWheelClosed.AddListener(() => { wheelOpenNow = false; voices.Play(wheelClose, volume); });
-            wheel.onSlotHovered.AddListener(() => voices.Play(wheelHover, volume * 0.6f, 1f));
+            wheel.onWheelOpened.AddListener(() => { wheelOpenNow = true; uiVoices.Play(wheelOpen, volume * wheelOpenVolume); });
+            wheel.onWheelClosed.AddListener(() => { wheelOpenNow = false; uiVoices.Play(wheelClose, volume * wheelCloseVolume); });
+            wheel.onSlotHovered.AddListener(() => uiVoices.Play(wheelHover, volume * wheelHoverVolume, 1f));
         }
 
         if (useLowPass)
@@ -89,20 +105,20 @@ public class ColorShiftAudio : MonoBehaviour
 
     void OnModeChanged(ColorMode mode)
     {
-        voices.Play(shiftCommon, volume, 0.5f);
-        AudioClip tail; float delay;
+        voices.Play(shiftCommon, volume * shiftCommonVolume, 0.5f);
+        AudioClip tail; float delay; float tailVol;
         switch (mode)
         {
-            case ColorMode.Blue: tail = shiftBlue; delay = blueTailDelay; break;
-            case ColorMode.Red: tail = shiftRed; delay = redTailDelay; break;
-            case ColorMode.Yellow: tail = shiftYellow; delay = yellowTailDelay; break;
+            case ColorMode.Blue: tail = shiftBlue; delay = blueTailDelay; tailVol = blueTailVolume; break;
+            case ColorMode.Red: tail = shiftRed; delay = redTailDelay; tailVol = redTailVolume; break;
+            case ColorMode.Yellow: tail = shiftYellow; delay = yellowTailDelay; tailVol = yellowTailVolume; break;
             default: return;
         }
         if (tail == null) return;
         AudioSource src = tailSources[nextTail];
         nextTail = (nextTail + 1) % tailSources.Length;
         src.clip = tail;
-        src.volume = volume;
+        src.volume = Mathf.Clamp01(volume * tailVol);
         src.PlayDelayed(Mathf.Max(0f, delay));   // el retraso va en tiempo de audio: no le afecta la cámara lenta
     }
 
