@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: c2dafd48defa03643a0b0482c21e38a8
+guid: d10d9ea457395564fa8f2abfcf6068e1
 TrueTypeFontImporter:
   externalObjects: {}
   serializedVersion: 4
@@ -9,7 +9,7 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - Pixelta
+  - Bohemian Typewriter
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0
